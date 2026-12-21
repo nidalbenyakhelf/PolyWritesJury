@@ -5,54 +5,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>لجنة التحكيم - PolyWrites</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    
+    <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
     <style>
-        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; --duo-red: #ff4b4b; --duo-red-shadow: #ea2b2b; --duo-yellow: #ffc800; --duo-yellow-shadow: #e5b400; --radius-lg: 16px; }
+        :root { --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-blue-shadow: #1899d6; --duo-red: #ff4b4b; --duo-yellow: #ffc800; --radius-lg: 16px; }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* شاشة تسجيل الدخول */
+        #loginOverlay { position: fixed; inset: 0; background: rgba(255,255,255,0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .login-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 2.5rem; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 0 var(--border-light); animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .login-input { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; outline: none; transition: 0.2s; }
+        .login-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
+        .login-btn { width: 100%; padding: 1rem; background: var(--duo-green); color: white; border: none; border-radius: var(--radius-lg); font-weight: 800; font-size: 1.1rem; cursor: pointer; box-shadow: 0 5px 0 var(--duo-green-shadow); transition: 0.1s; }
+        .login-btn:active { transform: translateY(5px); box-shadow: none; }
+        .login-error { color: var(--duo-red); font-size: 0.9rem; margin-top: 1rem; display: none; font-weight: 700; }
+
+        /* تنسيقات الصفحة الرئيسية */
         .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.5rem; max-width: 800px; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
         .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
         .back-link { display: flex; align-items: center; gap: 6px; color: var(--text-gray); text-decoration: none; font-weight: 700; font-size: 0.9rem; transition: 0.2s; }
         .back-link:hover { color: var(--duo-green); }
         main { flex: 1; padding: 2rem 1.5rem; max-width: 800px; margin: 0 auto; width: 100%; }
+        
         .jury-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
         .stats-badge { background: #f0f0f0; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
         .filter-btns { display: flex; gap: 0.5rem; }
         .filter-btn { padding: 0.5rem 1rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: 0.2s; color: var(--text-gray); }
         .filter-btn.active { background: var(--duo-blue); color: white; border-color: var(--duo-blue-shadow); box-shadow: 0 3px 0 var(--duo-blue-shadow); }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
+        
         .submissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
         .submission-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.5rem; transition: transform 0.2s; position: relative; }
         .submission-card:hover { border-color: var(--duo-blue); }
+        
         .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
         .anon-id { background: #f9f9f9; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-gray); display: flex; align-items: center; gap: 4px; }
         .status-tag { font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; }
         .status-pending { background: #fff3cd; color: #856404; } .status-rated { background: #d4edda; color: #155724; }
+        
         .card-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.8rem; line-height: 1.4; }
-        .card-content { background: #fafafa; border-radius: 12px; padding: 1rem; font-size: 0.9rem; line-height: 1.7; color: var(--text-gray); margin-bottom: 1.5rem; max-height: 150px; overflow-y: auto; border: 1px solid #f0f0f0; }
+        .card-content { background: #fafafa; border-radius: 12px; padding: 1rem; font-size: 0.9rem; line-height: 1.7; color: var(--text-gray); margin-bottom: 1.5rem; max-height: 200px; overflow-y: auto; border: 1px solid #f0f0f0; }
+        
         .rating-section { display: flex; flex-direction: column; gap: 0.8rem; }
         .stars-container { display: flex; gap: 4px; direction: ltr; justify-content: center; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: color 0.2s; }
         .star-btn.active { color: var(--duo-yellow); }
         .star-btn svg { width: 32px; height: 32px; fill: currentColor; stroke: none; }
+        
         .submit-rating-btn { width: 100%; padding: 0.8rem; border-radius: 12px; background: var(--duo-green); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 0 var(--duo-green-shadow); transition: 0.1s; font-size: 0.9rem; }
         .submit-rating-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
         .submit-rating-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+        
         .loading-state, .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-gray); grid-column: 1 / -1; }
         .spinner { width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
         @keyframes spin { to { transform: rotate(360deg); } }
+        
         #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 350px; pointer-events: none; }
         .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; margin-bottom: 10px; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginOverlay">
+        <div class="login-card">
+            <h2 style="margin-bottom: 1.5rem;">بوابة لجنة التحكيم ⚖️</h2>
+            <input type="email" id="loginEmail" class="login-input" placeholder="بريد المحكم الإلكتروني" required />
+            <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
+            <button class="login-btn" onclick="handleLogin()">دخول آمن</button>
+            <p class="login-error" id="loginError">بيانات الدخول غير صحيحة</p>
+        </div>
+    </div>
+
     <header class="minimal-header">
         <div class="logo">PolyWrites | Jury Panel</div>
-        <a href="index.html" class="back-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> خروج آمن</a>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span id="judgeEmailDisplay" style="font-size:0.85rem; color:var(--text-gray);"></span>
+            <button onclick="logout()" style="background:none; border:none; color:var(--duo-red); font-weight:700; cursor:pointer; font-family:'Cairo';">خروج</button>
+        </div>
     </header>
-    <main>
+
+    <main id="juryContent" style="display:none;">
         <div class="jury-controls">
             <div class="stats-badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span id="totalCount">جاري التحميل...</span></div>
             <div class="filter-btns">
@@ -66,6 +105,7 @@
         </div>
     </main>
     <div id="toast-box"></div>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyC1L1QrTipQM8_5C1ZJ6bXlkiNkKY4W7oE",
@@ -77,12 +117,40 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
+        const auth = firebase.auth();
+        
         let allSubmissions = [];
         let currentFilter = 'all';
         let currentRatings = {};
 
-        document.addEventListener('DOMContentLoaded', fetchSubmissions);
+        // --- منطق المصادقة والحماية ---
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('juryContent').style.display = 'block';
+                document.getElementById('judgeEmailDisplay').textContent = user.email;
+                fetchSubmissions();
+            } else {
+                document.getElementById('loginOverlay').style.display = 'flex';
+                document.getElementById('juryContent').style.display = 'none';
+            }
+        });
 
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError');
+            try {
+                await auth.signInWithEmailAndPassword(email, pass);
+            } catch (error) {
+                errEl.textContent = 'بريد إلكتروني أو كلمة مرور غير صحيحة';
+                errEl.style.display = 'block';
+            }
+        }
+
+        window.logout = () => { auth.signOut().then(() => window.location.reload()); }
+
+        // --- وظائف التحكيم ---
         async function fetchSubmissions() {
             try {
                 // جلب فقط المشاركات المعتمدة من قبل الأدمن
@@ -96,7 +164,7 @@
                 renderCards();
             } catch (err) {
                 console.error("Error fetching:", err);
-                document.getElementById('submissionsContainer').innerHTML = `<div class="empty-state text-black">حدث خطأ في الاتصال. يرجى تحديث الصفحة.</div>`;
+                document.getElementById('submissionsContainer').innerHTML = `<div class="empty-state text-black">حدث خطأ في الاتصال أو الصلاحيات.</div>`;
             }
         }
 
@@ -120,7 +188,9 @@
             container.innerHTML = filtered.map(sub => {
                 const isRated = !!sub.juryScore;
                 const currentRating = currentRatings[sub.id] || sub.juryScore || 0;
+                // إخفاء الهوية تماماً: استخدام أول 6 أحرف من ID كمعرف مجهول
                 const anonId = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
+                
                 return `
                 <div class="submission-card">
                     <div class="card-header">
