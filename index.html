@@ -20,7 +20,7 @@
         
         /* شاشة تسجيل الدخول */
         #loginOverlay { position: fixed; inset: 0; background: rgba(255,255,255,0.98); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
-        .login-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 2.5rem; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 0 var(--border-light); animation: popIn 0.4s ease; }
+        .login-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 2rem; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 10px 0 var(--border-light); animation: popIn 0.4s ease; }
         @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .login-input { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 1rem; outline: none; }
         .login-input:focus { border-color: var(--duo-blue); }
@@ -29,61 +29,87 @@
         .login-error { color: #ff4b4b; font-size: 0.9rem; margin-top: 1rem; display: none; }
 
         /* الهيدر والتحكم */
-        .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 1.5rem; max-width: 1000px; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
-        .logo { font-weight: 800; font-size: 1.2rem; }
-        main { flex: 1; padding: 2rem 1.5rem; max-width: 1000px; margin: 0 auto; width: 100%; }
-        .jury-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-        .stats-badge { background: #f0f0f0; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 700; font-size: 0.85rem; }
-        .filter-btns { display: flex; gap: 0.5rem; }
-        .filter-btn { padding: 0.5rem 1rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+        .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; max-width: 100%; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
+        .logo { font-weight: 800; font-size: 1.1rem; }
+        main { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; } /* تحديد العرض الأقصى للجوال */
+        
+        .jury-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem; }
+        .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; }
+        .filter-btns { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 4px; }
+        .filter-btn { padding: 0.4rem 0.8rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
         .filter-btn.active { background: var(--duo-blue); color: white; border-color: var(--duo-blue); box-shadow: 0 3px 0 #1899d6; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
 
-        /* شبكة البطاقات المحسنة */
-        .submissions-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
-        .submission-card { background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.5rem; transition: 0.2s; position: relative; }
-        .submission-card:hover { border-color: var(--duo-blue); transform: translateY(-2px); }
+        /* القائمة العمودية المريحة للجوال */
+        .submissions-list { display: flex; flex-direction: column; gap: 1.2rem; }
+        .submission-item { 
+            background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); 
+            padding: 1.2rem; transition: 0.2s; cursor: pointer; position: relative;
+        }
+        .submission-item:hover { border-color: var(--duo-blue); }
+        .submission-item.rated { border-color: var(--duo-green); background: #fafffa; }
         
-        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; border-bottom: 1px solid #f0f0f0; padding-bottom: 0.8rem; }
-        .anon-id { background: #f9f9f9; padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-gray); }
-        .word-count-badge { font-size: 0.75rem; color: var(--duo-blue); font-weight: 700; }
+        .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
+        .anon-id { background: #f9f9f9; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; color: var(--text-gray); }
+        .word-count-badge { font-size: 0.7rem; color: var(--duo-blue); font-weight: 700; }
         
-        .card-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem; line-height: 1.4; color: var(--text-black); }
+        .item-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.4; color: var(--text-black); }
+        .item-preview { 
+            font-size: 0.9rem; line-height: 1.6; color: var(--text-gray); 
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
         
-        /* منطقة القراءة المريحة */
-        .card-content { 
-            background: #fafafa; border-radius: 12px; padding: 1.2rem; 
-            font-size: 1.05rem; line-height: 1.9; color: #4a4a4a; 
-            margin-bottom: 1.5rem; max-height: 300px; overflow-y: auto; 
-            border: 1px solid #f0f0f0; text-align: justify;
+        .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed var(--border-light); }
+        .status-tag { font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+        .tag-pending { background: #fff3cd; color: #856404; }
+        .tag-rated { background: #d4edda; color: #155724; }
+        .read-more { color: var(--duo-blue); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 4px; }
+
+        /* نافذة القراءة والتقييم الكاملة (Modal) */
+        #readingModal { 
+            display: none; position: fixed; inset: 0; background: white; z-index: 1000; 
+            overflow-y: auto; padding: 1.5rem; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; position: sticky; top: 0; background: white; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light); z-index: 10; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-gray); padding: 0.5rem; }
+        
+        .full-content { 
+            font-size: 1.1rem; line-height: 2; color: #333; text-align: justify; 
+            margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
         }
 
-        /* نظام التقييم التفصيلي */
-        .rubric-section { background: #f9f9f9; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
-        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-size: 0.85rem; font-weight: 600; }
-        .rubric-row:last-child { margin-bottom: 0; }
+        /* نظام التقييم داخل النافذة */
+        .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
+        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; }
+        .stars-container { display: flex; gap: 4px; direction: ltr; }
+        .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
+        .star-btn.active { color: var(--duo-yellow); }
+        .star-btn svg { width: 28px; height: 28px; fill: currentColor; }
         
-        .stars-mini { display: flex; gap: 2px; direction: ltr; }
-        .star-mini { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
-        .star-mini.active { color: var(--duo-yellow); }
-        .star-mini svg { width: 20px; height: 20px; fill: currentColor; }
-
         .total-score-display { 
-            text-align: center; font-size: 1.5rem; font-weight: 800; color: var(--duo-green); 
-            margin: 1rem 0; padding: 0.5rem; background: white; border-radius: 8px; border: 1px dashed var(--duo-green);
+            text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--duo-green); 
+            margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); border: 2px dashed var(--duo-green);
         }
 
-        .submit-rating-btn { width: 100%; padding: 0.8rem; border-radius: 12px; background: var(--duo-green); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 4px 0 var(--duo-green-shadow); transition: 0.1s; }
+        .submit-rating-btn { width: 100%; padding: 1rem; border-radius: var(--radius-lg); background: var(--duo-green); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 5px 0 var(--duo-green-shadow); transition: 0.1s; font-size: 1.1rem; }
         .submit-rating-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
-        .submit-rating-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+        .submit-rating-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: none; }
 
-        .loading-state, .empty-state { text-align: center; padding: 4rem 1rem; color: var(--text-gray); grid-column: 1 / -1; }
+        .loading-state, .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-gray); }
         .spinner { width: 40px; height: 40px; border: 4px solid #f0f0f0; border-top-color: var(--duo-green); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
         @keyframes spin { to { transform: rotate(360deg); } }
         
-        #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 300; width: 90%; max-width: 350px; pointer-events: none; }
+        #toast-box { position: fixed; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 2000; width: 90%; max-width: 350px; pointer-events: none; }
         .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s ease; text-align: center; margin-bottom: 10px; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* تحسينات خاصة للشاشات الصغيرة جداً */
+        @media (max-width: 380px) {
+            .rubric-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .stars-container { align-self: flex-end; }
+        }
     </style>
 </head>
 <body>
@@ -98,26 +124,58 @@
     </div>
 
     <header class="minimal-header">
-        <div class="logo">PolyWrites | Jury Panel</div>
-        <div style="display:flex; align-items:center; gap:1rem;">
-            <span id="judgeEmailDisplay" style="font-size:0.85rem; color:var(--text-gray);"></span>
-            <button onclick="logout()" style="background:none; border:none; color:#ff4b4b; font-weight:700; cursor:pointer; font-family:'Cairo';">خروج</button>
-        </div>
+        <div class="logo">PolyWrites | Jury</div>
+        <button onclick="logout()" style="background:none; border:none; color:#ff4b4b; font-weight:700; cursor:pointer; font-family:'Cairo'; font-size:0.9rem;">خروج</button>
     </header>
 
     <main id="juryContent" style="display:none;">
         <div class="jury-controls">
-            <div class="stats-badge"><span id="totalCount">جاري التحميل...</span> مشاركة معتمدة</div>
+            <div class="stats-badge"><span id="totalCount">...</span> مشاركة</div>
             <div class="filter-btns">
                 <button class="filter-btn active" onclick="setFilter('all')">الكل</button>
-                <button class="filter-btn" onclick="setFilter('pending')">قيد الانتظار</button>
+                <button class="filter-btn" onclick="setFilter('pending')">غير مقيّم</button>
                 <button class="filter-btn" onclick="setFilter('rated')">تم التقييم</button>
             </div>
         </div>
-        <div id="submissionsContainer" class="submissions-grid">
-            <div class="loading-state"><div class="spinner"></div><p>جاري جلب المشاركات المعتمدة...</p></div>
+        <div id="submissionsContainer" class="submissions-list">
+            <div class="loading-state"><div class="spinner"></div><p>جاري جلب المشاركات...</p></div>
         </div>
     </main>
+
+    <!-- نافذة القراءة والتقييم الكاملة -->
+    <div id="readingModal">
+        <div class="modal-header">
+            <div>
+                <div class="anon-id" id="modalAnonId" style="display:inline-block; margin-bottom:4px;"></div>
+                <h3 id="modalTitle" style="font-size:1.2rem; font-weight:800;"></h3>
+            </div>
+            <button class="close-modal" onclick="closeModal()">✕</button>
+        </div>
+        <div class="full-content" id="modalContent"></div>
+        
+        <div class="rubric-section">
+            <div class="rubric-row">
+                <span>1. الإبداع والأصالة</span>
+                <div class="stars-container" id="stars-creativity"></div>
+            </div>
+            <div class="rubric-row">
+                <span>2. الالتزام بالموضوع</span>
+                <div class="stars-container" id="stars-topic"></div>
+            </div>
+            <div class="rubric-row">
+                <span>3. سلامة اللغة والأسلوب</span>
+                <div class="stars-container" id="stars-language"></div>
+            </div>
+            <div class="rubric-row">
+                <span>4. البناء السردي والمنطق</span>
+                <div class="stars-container" id="stars-structure"></div>
+            </div>
+        </div>
+
+        <div class="total-score-display" id="modalTotalScore">المجموع: 0 / 20</div>
+        <button class="submit-rating-btn" id="modalSubmitBtn" onclick="submitCurrentRating()">اعتماد التقييم النهائي</button>
+    </div>
+
     <div id="toast-box"></div>
 
     <script>
@@ -135,14 +193,13 @@
         
         let allSubmissions = [];
         let currentFilter = 'all';
-        // تخزين التقييمات المؤقتة لكل مشاركة
         let tempRatings = {}; 
+        let currentModalId = null;
 
         auth.onAuthStateChanged((user) => {
             if (user) {
                 document.getElementById('loginOverlay').style.display = 'none';
                 document.getElementById('juryContent').style.display = 'block';
-                document.getElementById('judgeEmailDisplay').textContent = user.email;
                 fetchSubmissions();
             } else {
                 document.getElementById('loginOverlay').style.display = 'flex';
@@ -168,7 +225,7 @@
                 
                 allSubmissions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 updateStats();
-                renderCards();
+                renderList();
             } catch (err) {
                 console.error("Error:", err);
                 document.getElementById('submissionsContainer').innerHTML = `<div class="empty-state">حدث خطأ في الاتصال.</div>`;
@@ -181,20 +238,22 @@
             currentFilter = type;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
-            renderCards();
+            renderList();
         }
 
-        // دالة مساعدة لرسم النجوم
-        function renderStars(id, criteria, currentVal) {
-            let starsHtml = '';
+        function renderStars(containerId, criteria, currentVal, isInteractive = true) {
+            const container = document.getElementById(containerId);
+            if(!container) return '';
+            let html = '';
             for(let i=1; i<=5; i++) {
                 const isActive = i <= (currentVal || 0) ? 'active' : '';
-                starsHtml += `<button class="star-mini ${isActive}" onclick="setTempRating('${id}', '${criteria}', ${i})"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
+                const onclick = isInteractive ? `onclick="updateTempRating('${criteria}', ${i})"` : '';
+                html += `<button class="star-btn ${isActive}" ${onclick}><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
             }
-            return `<div class="stars-mini" id="stars-${id}-${criteria}">${starsHtml}</div>`;
+            container.innerHTML = html;
         }
 
-        function renderCards() {
+        function renderList() {
             const container = document.getElementById('submissionsContainer');
             let filtered = allSubmissions;
             if (currentFilter === 'pending') filtered = allSubmissions.filter(s => !s.juryTotalScore);
@@ -205,101 +264,105 @@
             container.innerHTML = filtered.map(sub => {
                 const isRated = !!sub.juryTotalScore;
                 const anonId = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
-                
-                // جلب القيم المخزنة أو المؤقتة
-                const getVal = (key) => (tempRatings[sub.id] && tempRatings[sub.id][key]) || sub[key] || 0;
-                
-                // حساب المجموع الحالي
-                const c1 = getVal('score_creativity');
-                const c2 = getVal('score_topic');
-                const c3 = getVal('score_language');
-                const c4 = getVal('score_structure');
-                const total = c1 + c2 + c3 + c4;
-
                 return `
-                <div class="submission-card">
-                    <div class="card-header">
+                <div class="submission-item ${isRated ? 'rated' : ''}" onclick="openModal('${sub.id}')">
+                    <div class="item-header">
                         <div class="anon-id">${anonId}</div>
                         <div class="word-count-badge">${sub.wordCount || 0} كلمة</div>
                     </div>
-                    <h3 class="card-title">${sub.title || 'بدون عنوان'}</h3>
-                    <div class="card-content">${sub.content || ''}</div>
-                    
-                    <div class="rubric-section">
-                        <div class="rubric-row">
-                            <span>الإبداع والأصالة</span>
-                            ${renderStars(sub.id, 'score_creativity', c1)}
-                        </div>
-                        <div class="rubric-row">
-                            <span>الالتزام بالموضوع</span>
-                            ${renderStars(sub.id, 'score_topic', c2)}
-                        </div>
-                        <div class="rubric-row">
-                            <span>سلامة اللغة والأسلوب</span>
-                            ${renderStars(sub.id, 'score_language', c3)}
-                        </div>
-                        <div class="rubric-row">
-                            <span>البناء السردي والمنطق</span>
-                            ${renderStars(sub.id, 'score_structure', c4)}
-                        </div>
+                    <h3 class="item-title">${sub.title || 'بدون عنوان'}</h3>
+                    <div class="item-preview">${sub.content || ''}</div>
+                    <div class="item-footer">
+                        <span class="status-tag ${isRated ? 'tag-rated' : 'tag-pending'}">${isRated ? `تم التقييم (${sub.juryTotalScore}/20)` : 'قيد الانتظار'}</span>
+                        <span class="read-more">اقرأ وقيّم ←</span>
                     </div>
-
-                    <div class="total-score-display">المجموع: ${total} / 20</div>
-
-                    <button class="submit-rating-btn" id="btn-${sub.id}" onclick="submitRating('${sub.id}')" ${isRated ? 'disabled' : ''}>
-                        ${isRated ? `تم اعتماد التقييم (${sub.juryTotalScore}/20)` : 'اعتماد التقييم النهائي'}
-                    </button>
                 </div>`;
             }).join('');
         }
 
-        window.setTempRating = (id, criteria, score) => {
-            if (allSubmissions.find(s => s.id === id)?.juryTotalScore) return; // منع التعديل بعد الاعتماد
-            
-            if (!tempRatings[id]) tempRatings[id] = {};
-            tempRatings[id][criteria] = score;
-            
-            // تحديث النجوم بصرياً
-            const container = document.getElementById(`stars-${id}-${criteria}`);
-            Array.from(container.children).forEach((btn, idx) => {
-                btn.classList.toggle('active', idx < score);
-            });
-            
-            // إعادة حساب المجموع وتحديث العرض
+        window.openModal = (id) => {
+            currentModalId = id;
             const sub = allSubmissions.find(s => s.id === id);
-            const getVal = (key) => (tempRatings[id] && tempRatings[id][key]) || sub[key] || 0;
-            const newTotal = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
+            if(!sub) return;
+
+            document.getElementById('modalAnonId').textContent = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
+            document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
+            document.getElementById('modalContent').textContent = sub.content || '';
             
-            // البحث عن عنصر عرض المجموع وتحديثه (طريقة بسيطة عبر DOM traversal)
-            const card = container.closest('.submission-card');
-            card.querySelector('.total-score-display').textContent = `المجموع: ${newTotal} / 20`;
+            // تهيئة النجوم
+            const getVal = (k) => (tempRatings[id] && tempRatings[id][k]) || sub[k] || 0;
+            renderStars('stars-creativity', 'score_creativity', getVal('score_creativity'));
+            renderStars('stars-topic', 'score_topic', getVal('score_topic'));
+            renderStars('stars-language', 'score_language', getVal('score_language'));
+            renderStars('stars-structure', 'score_structure', getVal('score_structure'));
+            
+            updateModalTotal(id);
+            
+            const btn = document.getElementById('modalSubmitBtn');
+            if(sub.juryTotalScore) {
+                btn.disabled = true;
+                btn.textContent = `تم اعتماد التقييم (${sub.juryTotalScore}/20)`;
+            } else {
+                btn.disabled = false;
+                btn.textContent = 'اعتماد التقييم النهائي';
+            }
+
+            document.getElementById('readingModal').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // منع التمرير في الخلفية
         };
 
-        window.submitRating = async (id) => {
-            const ratings = tempRatings[id];
+        window.closeModal = () => {
+            document.getElementById('readingModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+            currentModalId = null;
+        };
+
+        window.updateTempRating = (criteria, score) => {
+            if(!currentModalId) return;
+            const sub = allSubmissions.find(s => s.id === currentModalId);
+            if(sub?.juryTotalScore) return; // منع التعديل بعد الاعتماد
+
+            if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
+            tempRatings[currentModalId][criteria] = score;
+            
+            renderStars(`stars-${criteria.replace('score_', '')}`, criteria, score);
+            updateModalTotal(currentModalId);
+        };
+
+        function updateModalTotal(id) {
+            const sub = allSubmissions.find(s => s.id === id);
+            const getVal = (k) => (tempRatings[id] && tempRatings[id][k]) || sub[k] || 0;
+            const total = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
+            document.getElementById('modalTotalScore').textContent = `المجموع: ${total} / 20`;
+        }
+
+        window.submitCurrentRating = async () => {
+            if(!currentModalId) return;
+            const ratings = tempRatings[currentModalId];
             if (!ratings || Object.keys(ratings).length < 4) { 
                 showToast('يرجى تقييم جميع المعايير الأربعة أولاً'); 
                 return; 
             }
 
             const totalScore = ratings.score_creativity + ratings.score_topic + ratings.score_language + ratings.score_structure;
-            const btn = document.getElementById(`btn-${id}`);
+            const btn = document.getElementById('modalSubmitBtn');
             btn.disabled = true; btn.textContent = 'جاري الحفظ...';
 
             try {
-                await db.collection('writing_contest_submissions').doc(id).update({
+                await db.collection('writing_contest_submissions').doc(currentModalId).update({
                     ...ratings,
                     juryTotalScore: totalScore,
                     ratedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
                 
-                const sub = allSubmissions.find(s => s.id === id);
+                const sub = allSubmissions.find(s => s.id === currentModalId);
                 if (sub) {
                     sub.juryTotalScore = totalScore;
                     Object.assign(sub, ratings);
                 }
                 
-                renderCards();
+                closeModal();
+                renderList();
                 showToast('تم حفظ التقييم بنجاح!');
             } catch (err) {
                 console.error(err);
