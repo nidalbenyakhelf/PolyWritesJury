@@ -36,7 +36,6 @@
         .jury-controls { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.5rem; }
         .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; align-self: flex-start; }
         
-        /* حاوية الفلاتر */
         .filters-wrapper { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
         .filter-row { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
         .filter-row::-webkit-scrollbar { display: none; }
@@ -46,7 +45,7 @@
         .filter-btn.cat-active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
 
-        /* القائمة العمودية المريحة للجوال */
+        /* القائمة العمودية */
         .submissions-list { display: flex; flex-direction: column; gap: 1.2rem; }
         .submission-item { 
             background: white; border: 2px solid var(--border-light); border-radius: var(--radius-lg); 
@@ -59,7 +58,6 @@
         .anon-id { background: #f9f9f9; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; color: var(--text-gray); }
         .word-count-badge { font-size: 0.7rem; color: var(--duo-blue); font-weight: 700; }
         
-        /* شارة الفئة */
         .category-tag { 
             display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; 
             padding: 2px 8px; border-radius: 6px; background: #f0f0f0; margin-bottom: 0.5rem;
@@ -77,7 +75,7 @@
         .tag-rated { background: #d4edda; color: #155724; }
         .read-more { color: var(--duo-blue); font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 4px; }
 
-        /* نافذة القراءة والتقييم الكاملة (Modal) */
+        /* نافذة القراءة والتقييم */
         #readingModal { 
             display: none; position: fixed; inset: 0; background: white; z-index: 1000; 
             overflow-y: auto; padding: 1.5rem; animation: slideUp 0.3s ease;
@@ -92,14 +90,12 @@
             margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
         }
 
-        /* نظام التقييم داخل النافذة */
+        /* نظام التقييم */
         .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
         .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; gap: 10px; }
         
-        /* حاوية أدوات التقييم */
         .rating-tools { display: flex; align-items: center; gap: 8px; direction: ltr; }
         
-        /* زر التبديل بين النجوم واليدوي */
         .toggle-mode-btn { 
             background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); 
             border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center;
@@ -107,13 +103,11 @@
         .toggle-mode-btn:hover { background: #eee; color: var(--duo-blue); }
         .toggle-mode-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
-        /* النجوم */
         .stars-container { display: flex; gap: 2px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
         .star-btn.active { color: var(--duo-yellow); }
         .star-btn svg { width: 26px; height: 26px; fill: currentColor; }
 
-        /* الإدخال اليدوي */
         .manual-input {
             width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px;
             text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem;
@@ -121,10 +115,38 @@
         }
         .manual-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
         
-        .total-score-display { 
-            text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--duo-green); 
-            margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); border: 2px dashed var(--duo-green);
+        /* قسم المجموع والملاحظات */
+        .final-score-section {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); 
+            border: 2px dashed var(--duo-green); position: relative;
         }
+        
+        .score-display { font-size: 1.8rem; font-weight: 800; color: var(--duo-green); }
+        
+        .edit-total-btn {
+            background: none; border: none; cursor: pointer; color: var(--text-gray);
+            padding: 4px; border-radius: 50%; transition: 0.2s;
+        }
+        .edit-total-btn:hover { color: var(--duo-blue); background: #f0f0f0; }
+        .edit-total-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        .total-manual-input {
+            width: 70px; height: 40px; border: 2px solid var(--duo-green); border-radius: 8px;
+            text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1.2rem;
+            color: var(--duo-green); outline: none; display: none;
+        }
+        .total-manual-input:focus { background: #f0fff4; }
+
+        /* خانة الملاحظات */
+        .notes-section { margin-bottom: 1.5rem; }
+        .notes-label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .notes-textarea {
+            width: 100%; min-height: 100px; padding: 1rem; border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 0.95rem;
+            resize: vertical; outline: none; transition: 0.2s; background: #fafafa;
+        }
+        .notes-textarea:focus { border-color: var(--duo-blue); background: white; }
 
         .submit-rating-btn { width: 100%; padding: 1rem; border-radius: var(--radius-lg); background: var(--duo-green); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 5px 0 var(--duo-green-shadow); transition: 0.1s; font-size: 1.1rem; }
         .submit-rating-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; transform: none; }
@@ -165,14 +187,12 @@
             <div class="stats-badge"><span id="totalCount">...</span> مشاركة معتمدة</div>
             
             <div class="filters-wrapper">
-                <!-- فلتر الحالة -->
                 <div class="filter-row" id="statusFilters">
                     <button class="filter-btn active" onclick="setStatusFilter('all')">الكل</button>
                     <button class="filter-btn" onclick="setStatusFilter('pending')">غير مقيّم</button>
                     <button class="filter-btn" onclick="setStatusFilter('rated')">تم التقييم</button>
                 </div>
                 
-                <!-- فلتر الأنواع الجديد -->
                 <div class="filter-row" id="categoryFilters">
                     <button class="filter-btn cat-active" onclick="setCategoryFilter('all')">جميع الأنواع</button>
                     <button class="filter-btn" onclick="setCategoryFilter('short_story')">📖 قصة قصيرة</button>
@@ -186,7 +206,7 @@
         </div>
     </main>
 
-    <!-- نافذة القراءة والتقييم الكاملة -->
+    <!-- نافذة القراءة والتقييم -->
     <div id="readingModal">
         <div class="modal-header">
             <div>
@@ -241,7 +261,21 @@
             </div>
         </div>
 
-        <div class="total-score-display" id="modalTotalScore">المجموع: 0 / 20</div>
+        <!-- قسم المجموع النهائي القابل للتعديل -->
+        <div class="final-score-section">
+            <span class="score-display" id="modalTotalScoreDisplay">المجموع: 0 / 20</span>
+            <input type="number" class="total-manual-input" id="totalManualInput" min="0" max="20" step="0.5" onchange="updateManualTotal(this.value)">
+            <button class="edit-total-btn" id="editTotalBtn" onclick="toggleTotalEditMode()" title="تعديل المجموع يدوياً">
+                <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </button>
+        </div>
+
+        <!-- خانة الملاحظات -->
+        <div class="notes-section">
+            <label class="notes-label">ملاحظات المحكم:</label>
+            <textarea id="judgeNotes" class="notes-textarea" placeholder="اكتب ملاحظاتك حول نقاط القوة والضعف هنا..."></textarea>
+        </div>
+
         <button class="submit-rating-btn" id="modalSubmitBtn" onclick="submitCurrentRating()">اعتماد التقييم النهائي</button>
     </div>
 
@@ -265,16 +299,12 @@
         let currentCategoryFilter = 'all';
         let tempRatings = {}; 
         let currentModalId = null;
+        let isTotalManual = false; // حالة تعديل المجموع يدوياً
         
-        // تتبع وضع التقييم لكل معيار (true = نجوم, false = يدوي)
         let ratingModes = {
-            creativity: true,
-            topic: true,
-            language: true,
-            structure: true
+            creativity: true, topic: true, language: true, structure: true
         };
 
-        // خريطة الفئات للعرض
         const categoryMap = {
             'short_story': { label: 'قصة قصيرة', icon: '📖' },
             'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
@@ -319,7 +349,6 @@
 
         function updateStats() { document.getElementById('totalCount').textContent = allSubmissions.length; }
 
-        // --- إدارة الفلاتر المزدوجة ---
         window.setStatusFilter = (type) => {
             currentStatusFilter = type;
             document.querySelectorAll('#statusFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -354,7 +383,6 @@
             if (ratingModes[key]) {
                 starsEl.style.display = 'flex';
                 inputEl.style.display = 'none';
-                // تحديث النجوم بناءً على القيمة الحالية
                 const criteriaMap = {'creativity':'score_creativity', 'topic':'score_topic', 'language':'score_language', 'structure':'score_structure'};
                 renderStars(`stars-${key}`, criteriaMap[key], getTempOrSavedValue(criteriaMap[key]));
             } else {
@@ -371,7 +399,6 @@
             if (numVal < 0) numVal = 0;
             
             updateTempRating(criteria, numVal);
-            // تحديث حقل الإدخال بالقيمة الصحيحة بعد التقريب
             const key = criteria.replace('score_', '');
             document.getElementById(`input-${key}`).value = numVal;
         };
@@ -384,12 +411,11 @@
         window.updateTempRating = (criteria, score) => {
             if(!currentModalId) return;
             const sub = allSubmissions.find(s => s.id === currentModalId);
-            if(sub?.juryTotalScore) return; // منع التعديل بعد الاعتماد
+            if(sub?.juryTotalScore) return;
 
             if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
             tempRatings[currentModalId][criteria] = score;
             
-            // تحديث الواجهة بناءً على الوضع الحالي
             const key = criteria.replace('score_', '');
             if(ratingModes[key]) {
                 renderStars(`stars-${key}`, criteria, score);
@@ -397,18 +423,66 @@
                 document.getElementById(`input-${key}`).value = score;
             }
             
-            updateModalTotal(currentModalId);
+            // إذا لم يكن المجموع يدوياً، قم بتحديثه تلقائياً
+            if (!isTotalManual) {
+                updateCalculatedTotal();
+            }
         };
+
+        // --- إدارة المجموع اليدوي ---
+        window.toggleTotalEditMode = () => {
+            if(!currentModalId) return;
+            const sub = allSubmissions.find(s => s.id === currentModalId);
+            if(sub?.juryTotalScore) return; // منع التعديل بعد الاعتماد
+
+            isTotalManual = !isTotalManual;
+            const displayEl = document.getElementById('modalTotalScoreDisplay');
+            const inputEl = document.getElementById('totalManualInput');
+            const btnEl = document.getElementById('editTotalBtn');
+
+            if (isTotalManual) {
+                displayEl.style.display = 'none';
+                inputEl.style.display = 'block';
+                inputEl.value = parseFloat(displayEl.textContent.match(/[\d.]+/)[0]);
+                inputEl.focus();
+                btnEl.style.color = 'var(--duo-blue)';
+            } else {
+                displayEl.style.display = 'block';
+                inputEl.style.display = 'none';
+                btnEl.style.color = 'var(--text-gray)';
+                updateCalculatedTotal(); // العودة للحساب التلقائي
+            }
+        };
+
+        window.updateManualTotal = (value) => {
+            let numVal = parseFloat(value);
+            if (isNaN(numVal)) numVal = 0;
+            if (numVal > 20) numVal = 20;
+            if (numVal < 0) numVal = 0;
+            
+            if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
+            tempRatings[currentModalId]['juryTotalScore'] = numVal;
+            
+            document.getElementById('modalTotalScoreDisplay').textContent = `المجموع: ${numVal} / 20`;
+        };
+
+        function updateCalculatedTotal() {
+            const getVal = (k) => getTempOrSavedValue(k);
+            const total = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
+            document.getElementById('modalTotalScoreDisplay').textContent = `المجموع: ${total} / 20`;
+            
+            // تحديث القيمة المخزنة مؤقتاً أيضاً
+            if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
+            tempRatings[currentModalId]['juryTotalScore'] = total;
+        }
 
         function renderList() {
             const container = document.getElementById('submissionsContainer');
             let filtered = allSubmissions;
             
-            // تطبيق فلتر الحالة
             if (currentStatusFilter === 'pending') filtered = filtered.filter(s => !s.juryTotalScore);
             if (currentStatusFilter === 'rated') filtered = filtered.filter(s => s.juryTotalScore);
             
-            // تطبيق فلتر النوع
             if (currentCategoryFilter !== 'all') {
                 filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
             }
@@ -450,30 +524,44 @@
             document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
             document.getElementById('modalContent').textContent = sub.content || '';
             
-            // إعادة تعيين وضع التقييم للنجوم عند فتح المودال
+            // إعادة تعيين الأوضاع
             ratingModes = { creativity: true, topic: true, language: true, structure: true };
+            isTotalManual = false;
             
-            // تهيئة النجوم وإخفاء المدخلات اليدوية
             ['creativity', 'topic', 'language', 'structure'].forEach(key => {
                 document.getElementById(`stars-${key}`).style.display = 'flex';
                 document.getElementById(`input-${key}`).style.display = 'none';
             });
 
+            // إظهار وضع العرض للمجموع وإخفاء الإدخال
+            document.getElementById('modalTotalScoreDisplay').style.display = 'block';
+            document.getElementById('totalManualInput').style.display = 'none';
+            document.getElementById('editTotalBtn').style.color = 'var(--text-gray)';
+
+            // تهيئة القيم
             const getVal = (k) => getTempOrSavedValue(k);
             renderStars('stars-creativity', 'score_creativity', getVal('score_creativity'));
             renderStars('stars-topic', 'score_topic', getVal('score_topic'));
             renderStars('stars-language', 'score_language', getVal('score_language'));
             renderStars('stars-structure', 'score_structure', getVal('score_structure'));
             
-            updateModalTotal(id);
+            updateCalculatedTotal();
+            
+            // تحميل الملاحظات السابقة إن وجدت
+            document.getElementById('judgeNotes').value = sub.judgeNotes || '';
             
             const btn = document.getElementById('modalSubmitBtn');
             if(sub.juryTotalScore) {
                 btn.disabled = true;
                 btn.textContent = `تم اعتماد التقييم (${sub.juryTotalScore}/20)`;
+                // تعطيل جميع عناصر التقييم إذا تم الاعتماد مسبقاً
+                document.querySelectorAll('.toggle-mode-btn, .edit-total-btn').forEach(b => b.style.pointerEvents = 'none');
+                document.getElementById('judgeNotes').disabled = true;
             } else {
                 btn.disabled = false;
                 btn.textContent = 'اعتماد التقييم النهائي';
+                document.querySelectorAll('.toggle-mode-btn, .edit-total-btn').forEach(b => b.style.pointerEvents = 'auto');
+                document.getElementById('judgeNotes').disabled = false;
             }
 
             document.getElementById('readingModal').style.display = 'block';
@@ -486,13 +574,6 @@
             currentModalId = null;
         };
 
-        function updateModalTotal(id) {
-            const sub = allSubmissions.find(s => s.id === id);
-            const getVal = (k) => getTempOrSavedValue(k);
-            const total = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
-            document.getElementById('modalTotalScore').textContent = `المجموع: ${total} / 20`;
-        }
-
         window.submitCurrentRating = async () => {
             if(!currentModalId) return;
             const ratings = tempRatings[currentModalId];
@@ -501,26 +582,31 @@
                 return; 
             }
 
-            const totalScore = ratings.score_creativity + ratings.score_topic + ratings.score_language + ratings.score_structure;
+            // استخدام المجموع من tempRatings (سواء كان محسوباً أو يدوياً)
+            const finalScore = ratings.juryTotalScore || 0;
+            const notes = document.getElementById('judgeNotes').value.trim();
+
             const btn = document.getElementById('modalSubmitBtn');
             btn.disabled = true; btn.textContent = 'جاري الحفظ...';
 
             try {
                 await db.collection('writing_contest_submissions').doc(currentModalId).update({
                     ...ratings,
-                    juryTotalScore: totalScore,
+                    juryTotalScore: finalScore,
+                    judgeNotes: notes, // حفظ الملاحظات
                     ratedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
                 
                 const sub = allSubmissions.find(s => s.id === currentModalId);
                 if (sub) {
-                    sub.juryTotalScore = totalScore;
+                    sub.juryTotalScore = finalScore;
+                    sub.judgeNotes = notes;
                     Object.assign(sub, ratings);
                 }
                 
                 closeModal();
                 renderList();
-                showToast('تم حفظ التقييم بنجاح!');
+                showToast('تم حفظ التقييم والملاحظات بنجاح!');
             } catch (err) {
                 console.error(err);
                 btn.disabled = false; btn.textContent = 'اعتماد التقييم النهائي';
