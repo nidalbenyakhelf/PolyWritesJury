@@ -33,11 +33,17 @@
         .logo { font-weight: 800; font-size: 1.1rem; }
         main { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
         
-        .jury-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem; }
-        .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; }
-        .filter-btns { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 4px; }
-        .filter-btn { padding: 0.4rem 0.8rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+        .jury-controls { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1.5rem; }
+        .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; align-self: flex-start; }
+        
+        /* حاوية الفلاتر */
+        .filters-wrapper { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+        .filter-row { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+        .filter-row::-webkit-scrollbar { display: none; }
+        
+        .filter-btn { padding: 0.4rem 0.8rem; border-radius: 50px; border: 2px solid var(--border-light); background: white; font-weight: 700; font-size: 0.75rem; cursor: pointer; white-space: nowrap; transition: 0.2s; color: var(--text-gray); }
         .filter-btn.active { background: var(--duo-blue); color: white; border-color: var(--duo-blue); box-shadow: 0 3px 0 #1899d6; }
+        .filter-btn.cat-active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
 
         /* القائمة العمودية المريحة للجوال */
@@ -88,11 +94,32 @@
 
         /* نظام التقييم داخل النافذة */
         .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
-        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; }
-        .stars-container { display: flex; gap: 4px; direction: ltr; }
+        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; gap: 10px; }
+        
+        /* حاوية أدوات التقييم */
+        .rating-tools { display: flex; align-items: center; gap: 8px; direction: ltr; }
+        
+        /* زر التبديل بين النجوم واليدوي */
+        .toggle-mode-btn { 
+            background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); 
+            border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
+        .toggle-mode-btn:hover { background: #eee; color: var(--duo-blue); }
+        .toggle-mode-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
+        /* النجوم */
+        .stars-container { display: flex; gap: 2px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
         .star-btn.active { color: var(--duo-yellow); }
-        .star-btn svg { width: 28px; height: 28px; fill: currentColor; }
+        .star-btn svg { width: 26px; height: 26px; fill: currentColor; }
+
+        /* الإدخال اليدوي */
+        .manual-input {
+            width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px;
+            text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem;
+            color: var(--text-black); outline: none; transition: 0.2s;
+        }
+        .manual-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
         
         .total-score-display { 
             text-align: center; font-size: 1.8rem; font-weight: 800; color: var(--duo-green); 
@@ -113,14 +140,14 @@
 
         @media (max-width: 380px) {
             .rubric-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
-            .stars-container { align-self: flex-end; }
+            .rating-tools { align-self: stretch; justify-content: space-between; }
         }
     </style>
 </head>
 <body>
     <div id="loginOverlay">
         <div class="login-card">
-            <h2 style="margin-bottom: 1.5rem;">بوابة لجنة التحكيم </h2>
+            <h2 style="margin-bottom: 1.5rem;">بوابة لجنة التحكيم ⚖️</h2>
             <input type="email" id="loginEmail" class="login-input" placeholder="بريد المحكم الإلكتروني" required />
             <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
             <button class="login-btn" onclick="handleLogin()">دخول آمن</button>
@@ -136,10 +163,22 @@
     <main id="juryContent" style="display:none;">
         <div class="jury-controls">
             <div class="stats-badge"><span id="totalCount">...</span> مشاركة معتمدة</div>
-            <div class="filter-btns">
-                <button class="filter-btn active" onclick="setFilter('all')">الكل</button>
-                <button class="filter-btn" onclick="setFilter('pending')">غير مقيّم</button>
-                <button class="filter-btn" onclick="setFilter('rated')">تم التقييم</button>
+            
+            <div class="filters-wrapper">
+                <!-- فلتر الحالة -->
+                <div class="filter-row" id="statusFilters">
+                    <button class="filter-btn active" onclick="setStatusFilter('all')">الكل</button>
+                    <button class="filter-btn" onclick="setStatusFilter('pending')">غير مقيّم</button>
+                    <button class="filter-btn" onclick="setStatusFilter('rated')">تم التقييم</button>
+                </div>
+                
+                <!-- فلتر الأنواع الجديد -->
+                <div class="filter-row" id="categoryFilters">
+                    <button class="filter-btn cat-active" onclick="setCategoryFilter('all')">جميع الأنواع</button>
+                    <button class="filter-btn" onclick="setCategoryFilter('short_story')">📖 قصة قصيرة</button>
+                    <button class="filter-btn" onclick="setCategoryFilter('literary_essay')">✍️ مقال أدبي</button>
+                    <button class="filter-btn" onclick="setCategoryFilter('novel_excerpt')">📚 مقتطف روائي</button>
+                </div>
             </div>
         </div>
         <div id="submissionsContainer" class="submissions-list">
@@ -154,7 +193,6 @@
                 <div class="anon-id" id="modalAnonId" style="display:inline-block; margin-bottom:4px;"></div>
                 <div id="modalCategory" class="category-tag" style="margin-bottom:4px;"></div>
                 <h3 id="modalTitle" style="font-size:1.2rem; font-weight:800;"></h3>
-                <!-- تم إزالة عنصر عرض الجامعة من هنا -->
             </div>
             <button class="close-modal" onclick="closeModal()">✕</button>
         </div>
@@ -163,19 +201,43 @@
         <div class="rubric-section">
             <div class="rubric-row">
                 <span>1. الإبداع والأصالة</span>
-                <div class="stars-container" id="stars-creativity"></div>
+                <div class="rating-tools" id="tools-creativity">
+                    <div class="stars-container" id="stars-creativity"></div>
+                    <input type="number" class="manual-input" id="input-creativity" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_creativity', this.value)">
+                    <button class="toggle-mode-btn" onclick="toggleRatingMode('creativity')" title="تبديل وضع التقييم">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="rubric-row">
                 <span>2. الالتزام بالموضوع</span>
-                <div class="stars-container" id="stars-topic"></div>
+                <div class="rating-tools" id="tools-topic">
+                    <div class="stars-container" id="stars-topic"></div>
+                    <input type="number" class="manual-input" id="input-topic" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_topic', this.value)">
+                    <button class="toggle-mode-btn" onclick="toggleRatingMode('topic')" title="تبديل وضع التقييم">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="rubric-row">
                 <span>3. سلامة اللغة والأسلوب</span>
-                <div class="stars-container" id="stars-language"></div>
+                <div class="rating-tools" id="tools-language">
+                    <div class="stars-container" id="stars-language"></div>
+                    <input type="number" class="manual-input" id="input-language" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_language', this.value)">
+                    <button class="toggle-mode-btn" onclick="toggleRatingMode('language')" title="تبديل وضع التقييم">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="rubric-row">
                 <span>4. البناء السردي والمنطق</span>
-                <div class="stars-container" id="stars-structure"></div>
+                <div class="rating-tools" id="tools-structure">
+                    <div class="stars-container" id="stars-structure"></div>
+                    <input type="number" class="manual-input" id="input-structure" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_structure', this.value)">
+                    <button class="toggle-mode-btn" onclick="toggleRatingMode('structure')" title="تبديل وضع التقييم">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -199,15 +261,24 @@
         const auth = firebase.auth();
         
         let allSubmissions = [];
-        let currentFilter = 'all';
+        let currentStatusFilter = 'all';
+        let currentCategoryFilter = 'all';
         let tempRatings = {}; 
         let currentModalId = null;
+        
+        // تتبع وضع التقييم لكل معيار (true = نجوم, false = يدوي)
+        let ratingModes = {
+            creativity: true,
+            topic: true,
+            language: true,
+            structure: true
+        };
 
         // خريطة الفئات للعرض
         const categoryMap = {
-            'short_story': { label: 'قصة قصيرة', icon: '' },
-            'literary_essay': { label: 'مقال أدبي', icon: '' },
-            'novel_excerpt': { label: 'مقتطف روائي', icon: '' }
+            'short_story': { label: 'قصة قصيرة', icon: '📖' },
+            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
         };
 
         auth.onAuthStateChanged((user) => {
@@ -248,32 +319,101 @@
 
         function updateStats() { document.getElementById('totalCount').textContent = allSubmissions.length; }
 
-        function setFilter(type) {
-            currentFilter = type;
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        // --- إدارة الفلاتر المزدوجة ---
+        window.setStatusFilter = (type) => {
+            currentStatusFilter = type;
+            document.querySelectorAll('#statusFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
             renderList();
-        }
+        };
 
-        function renderStars(containerId, criteria, currentVal, isInteractive = true) {
+        window.setCategoryFilter = (type) => {
+            currentCategoryFilter = type;
+            document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => btn.classList.remove('cat-active'));
+            event.target.classList.add('cat-active');
+            renderList();
+        };
+
+        // --- نظام التقييم المختلط ---
+        function renderStars(containerId, criteria, currentVal) {
             const container = document.getElementById(containerId);
-            if(!container) return '';
+            if(!container) return;
             let html = '';
             for(let i=1; i<=5; i++) {
-                const isActive = i <= (currentVal || 0) ? 'active' : '';
-                const onclick = isInteractive ? `onclick="updateTempRating('${criteria}', ${i})"` : '';
-                html += `<button class="star-btn ${isActive}" ${onclick}><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
+                const isActive = i <= Math.round(currentVal || 0) ? 'active' : '';
+                html += `<button class="star-btn ${isActive}" onclick="updateTempRating('${criteria}', ${i})"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>`;
             }
             container.innerHTML = html;
         }
 
+        window.toggleRatingMode = (key) => {
+            ratingModes[key] = !ratingModes[key];
+            const starsEl = document.getElementById(`stars-${key}`);
+            const inputEl = document.getElementById(`input-${key}`);
+            
+            if (ratingModes[key]) {
+                starsEl.style.display = 'flex';
+                inputEl.style.display = 'none';
+                // تحديث النجوم بناءً على القيمة الحالية
+                const criteriaMap = {'creativity':'score_creativity', 'topic':'score_topic', 'language':'score_language', 'structure':'score_structure'};
+                renderStars(`stars-${key}`, criteriaMap[key], getTempOrSavedValue(criteriaMap[key]));
+            } else {
+                starsEl.style.display = 'none';
+                inputEl.style.display = 'block';
+                inputEl.focus();
+            }
+        };
+
+        window.updateManualRating = (criteria, value) => {
+            let numVal = parseFloat(value);
+            if (isNaN(numVal)) numVal = 0;
+            if (numVal > 5) numVal = 5;
+            if (numVal < 0) numVal = 0;
+            
+            updateTempRating(criteria, numVal);
+            // تحديث حقل الإدخال بالقيمة الصحيحة بعد التقريب
+            const key = criteria.replace('score_', '');
+            document.getElementById(`input-${key}`).value = numVal;
+        };
+
+        function getTempOrSavedValue(key) {
+            return (tempRatings[currentModalId] && tempRatings[currentModalId][key]) || 
+                   (allSubmissions.find(s=>s.id===currentModalId)?.[key] || 0);
+        }
+
+        window.updateTempRating = (criteria, score) => {
+            if(!currentModalId) return;
+            const sub = allSubmissions.find(s => s.id === currentModalId);
+            if(sub?.juryTotalScore) return; // منع التعديل بعد الاعتماد
+
+            if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
+            tempRatings[currentModalId][criteria] = score;
+            
+            // تحديث الواجهة بناءً على الوضع الحالي
+            const key = criteria.replace('score_', '');
+            if(ratingModes[key]) {
+                renderStars(`stars-${key}`, criteria, score);
+            } else {
+                document.getElementById(`input-${key}`).value = score;
+            }
+            
+            updateModalTotal(currentModalId);
+        };
+
         function renderList() {
             const container = document.getElementById('submissionsContainer');
             let filtered = allSubmissions;
-            if (currentFilter === 'pending') filtered = allSubmissions.filter(s => !s.juryTotalScore);
-            if (currentFilter === 'rated') filtered = allSubmissions.filter(s => s.juryTotalScore);
+            
+            // تطبيق فلتر الحالة
+            if (currentStatusFilter === 'pending') filtered = filtered.filter(s => !s.juryTotalScore);
+            if (currentStatusFilter === 'rated') filtered = filtered.filter(s => s.juryTotalScore);
+            
+            // تطبيق فلتر النوع
+            if (currentCategoryFilter !== 'all') {
+                filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
+            }
 
-            if (filtered.length === 0) { container.innerHTML = `<div class="empty-state">لا توجد مشاركات.</div>`; return; }
+            if (filtered.length === 0) { container.innerHTML = `<div class="empty-state">لا توجد مشاركات مطابقة للفلاتر المحددة.</div>`; return; }
 
             container.innerHTML = filtered.map(sub => {
                 const isRated = !!sub.juryTotalScore;
@@ -308,11 +448,18 @@
             document.getElementById('modalCategory').textContent = `${catInfo.icon} ${catInfo.label}`;
             
             document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
-            // تم إزالة سطر عرض الجامعة من هنا
             document.getElementById('modalContent').textContent = sub.content || '';
             
-            // تهيئة النجوم
-            const getVal = (k) => (tempRatings[id] && tempRatings[id][k]) || sub[k] || 0;
+            // إعادة تعيين وضع التقييم للنجوم عند فتح المودال
+            ratingModes = { creativity: true, topic: true, language: true, structure: true };
+            
+            // تهيئة النجوم وإخفاء المدخلات اليدوية
+            ['creativity', 'topic', 'language', 'structure'].forEach(key => {
+                document.getElementById(`stars-${key}`).style.display = 'flex';
+                document.getElementById(`input-${key}`).style.display = 'none';
+            });
+
+            const getVal = (k) => getTempOrSavedValue(k);
             renderStars('stars-creativity', 'score_creativity', getVal('score_creativity'));
             renderStars('stars-topic', 'score_topic', getVal('score_topic'));
             renderStars('stars-language', 'score_language', getVal('score_language'));
@@ -330,7 +477,7 @@
             }
 
             document.getElementById('readingModal').style.display = 'block';
-            document.body.style.overflow = 'hidden'; // منع التمرير في الخلفية
+            document.body.style.overflow = 'hidden';
         };
 
         window.closeModal = () => {
@@ -339,21 +486,9 @@
             currentModalId = null;
         };
 
-        window.updateTempRating = (criteria, score) => {
-            if(!currentModalId) return;
-            const sub = allSubmissions.find(s => s.id === currentModalId);
-            if(sub?.juryTotalScore) return; // منع التعديل بعد الاعتماد
-
-            if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
-            tempRatings[currentModalId][criteria] = score;
-            
-            renderStars(`stars-${criteria.replace('score_', '')}`, criteria, score);
-            updateModalTotal(currentModalId);
-        };
-
         function updateModalTotal(id) {
             const sub = allSubmissions.find(s => s.id === id);
-            const getVal = (k) => (tempRatings[id] && tempRatings[id][k]) || sub[k] || 0;
+            const getVal = (k) => getTempOrSavedValue(k);
             const total = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
             document.getElementById('modalTotalScore').textContent = `المجموع: ${total} / 20`;
         }
