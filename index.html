@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
     <title>لجنة التحكيم - PolyWrites</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -13,7 +13,7 @@
         :root { 
             --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; 
             --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-yellow: #ffc800; 
-            --radius-lg: 16px; 
+            --duo-purple: #9b59b6; --radius-lg: 16px; 
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
@@ -31,7 +31,7 @@
         /* الهيدر والتحكم */
         .minimal-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; max-width: 100%; margin: 0 auto; width: 100%; border-bottom: 1px solid var(--border-light); }
         .logo { font-weight: 800; font-size: 1.1rem; }
-        main { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; } /* تحديد العرض الأقصى للجوال */
+        main { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
         
         .jury-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem; }
         .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; }
@@ -53,6 +53,12 @@
         .anon-id { background: #f9f9f9; padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; color: var(--text-gray); }
         .word-count-badge { font-size: 0.7rem; color: var(--duo-blue); font-weight: 700; }
         
+        /* شارة الفئة */
+        .category-tag { 
+            display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; 
+            padding: 2px 8px; border-radius: 6px; background: #f0f0f0; margin-bottom: 0.5rem;
+        }
+        
         .item-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.4; color: var(--text-black); }
         .item-preview { 
             font-size: 0.9rem; line-height: 1.6; color: var(--text-gray); 
@@ -72,8 +78,8 @@
         }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; position: sticky; top: 0; background: white; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light); z-index: 10; }
-        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-gray); padding: 0.5rem; }
+        .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; position: sticky; top: 0; background: white; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light); z-index: 10; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-gray); padding: 0.5rem; margin-right: -0.5rem; }
         
         .full-content { 
             font-size: 1.1rem; line-height: 2; color: #333; text-align: justify; 
@@ -105,7 +111,6 @@
         .toast { background: var(--text-black); color: white; padding: 1rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: slideDown 0.4s ease; text-align: center; margin-bottom: 10px; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* تحسينات خاصة للشاشات الصغيرة جداً */
         @media (max-width: 380px) {
             .rubric-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
             .stars-container { align-self: flex-end; }
@@ -130,7 +135,7 @@
 
     <main id="juryContent" style="display:none;">
         <div class="jury-controls">
-            <div class="stats-badge"><span id="totalCount">...</span> مشاركة</div>
+            <div class="stats-badge"><span id="totalCount">...</span> مشاركة معتمدة</div>
             <div class="filter-btns">
                 <button class="filter-btn active" onclick="setFilter('all')">الكل</button>
                 <button class="filter-btn" onclick="setFilter('pending')">غير مقيّم</button>
@@ -147,7 +152,9 @@
         <div class="modal-header">
             <div>
                 <div class="anon-id" id="modalAnonId" style="display:inline-block; margin-bottom:4px;"></div>
+                <div id="modalCategory" class="category-tag" style="margin-bottom:4px;"></div>
                 <h3 id="modalTitle" style="font-size:1.2rem; font-weight:800;"></h3>
+                <div id="modalUniversity" style="font-size:0.8rem; color:var(--text-gray); margin-top:4px;"></div>
             </div>
             <button class="close-modal" onclick="closeModal()">✕</button>
         </div>
@@ -195,6 +202,13 @@
         let currentFilter = 'all';
         let tempRatings = {}; 
         let currentModalId = null;
+
+        // خريطة الفئات للعرض
+        const categoryMap = {
+            'short_story': { label: 'قصة قصيرة', icon: '📖' },
+            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
+        };
 
         auth.onAuthStateChanged((user) => {
             if (user) {
@@ -264,12 +278,15 @@
             container.innerHTML = filtered.map(sub => {
                 const isRated = !!sub.juryTotalScore;
                 const anonId = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
+                const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || 'غير محدد', icon: '❓' };
+                
                 return `
                 <div class="submission-item ${isRated ? 'rated' : ''}" onclick="openModal('${sub.id}')">
                     <div class="item-header">
                         <div class="anon-id">${anonId}</div>
                         <div class="word-count-badge">${sub.wordCount || 0} كلمة</div>
                     </div>
+                    <div class="category-tag">${catInfo.icon} ${catInfo.label}</div>
                     <h3 class="item-title">${sub.title || 'بدون عنوان'}</h3>
                     <div class="item-preview">${sub.content || ''}</div>
                     <div class="item-footer">
@@ -286,7 +303,12 @@
             if(!sub) return;
 
             document.getElementById('modalAnonId').textContent = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
+            
+            const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || 'غير محدد', icon: '❓' };
+            document.getElementById('modalCategory').textContent = `${catInfo.icon} ${catInfo.label}`;
+            
             document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
+            document.getElementById('modalUniversity').textContent = sub.university || 'جامعة غير محددة';
             document.getElementById('modalContent').textContent = sub.content || '';
             
             // تهيئة النجوم
