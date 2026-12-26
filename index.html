@@ -120,7 +120,7 @@
 <body>
     <div id="loginOverlay">
         <div class="login-card">
-            <h2 style="margin-bottom: 1.5rem;">بوابة لجنة التحكيم ⚖️</h2>
+            <h2 style="margin-bottom: 1.5rem;">بوابة لجنة التحكيم </h2>
             <input type="email" id="loginEmail" class="login-input" placeholder="بريد المحكم الإلكتروني" required />
             <input type="password" id="loginPass" class="login-input" placeholder="كلمة المرور" required />
             <button class="login-btn" onclick="handleLogin()">دخول آمن</button>
@@ -154,7 +154,7 @@
                 <div class="anon-id" id="modalAnonId" style="display:inline-block; margin-bottom:4px;"></div>
                 <div id="modalCategory" class="category-tag" style="margin-bottom:4px;"></div>
                 <h3 id="modalTitle" style="font-size:1.2rem; font-weight:800;"></h3>
-                <div id="modalUniversity" style="font-size:0.8rem; color:var(--text-gray); margin-top:4px;"></div>
+                <!-- تم إزالة عنصر عرض الجامعة من هنا -->
             </div>
             <button class="close-modal" onclick="closeModal()">✕</button>
         </div>
@@ -205,9 +205,9 @@
 
         // خريطة الفئات للعرض
         const categoryMap = {
-            'short_story': { label: 'قصة قصيرة', icon: '📖' },
-            'literary_essay': { label: 'مقال أدبي', icon: '✍️' },
-            'novel_excerpt': { label: 'مقتطف روائي', icon: '📚' }
+            'short_story': { label: 'قصة قصيرة', icon: '' },
+            'literary_essay': { label: 'مقال أدبي', icon: '' },
+            'novel_excerpt': { label: 'مقتطف روائي', icon: '' }
         };
 
         auth.onAuthStateChanged((user) => {
@@ -308,7 +308,7 @@
             document.getElementById('modalCategory').textContent = `${catInfo.icon} ${catInfo.label}`;
             
             document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
-            document.getElementById('modalUniversity').textContent = sub.university || 'جامعة غير محددة';
+            // تم إزالة سطر عرض الجامعة من هنا
             document.getElementById('modalContent').textContent = sub.content || '';
             
             // تهيئة النجوم
