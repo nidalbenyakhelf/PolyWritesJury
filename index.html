@@ -48,6 +48,19 @@
         .filter-btn.cat-active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
 
+        /* حقل البحث الجديد */
+        .search-container { position: relative; margin-bottom: 0.5rem; }
+        .search-input {
+            width: 100%; padding: 0.8rem 1rem 0.8rem 2.5rem; border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 0.9rem; outline: none;
+            transition: 0.2s; background: white;
+        }
+        .search-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
+        .search-icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px; fill: var(--text-gray); pointer-events: none;
+        }
+
         /* القائمة العمودية */
         .submissions-list { display: flex; flex-direction: column; gap: 1.2rem; }
         .submission-item { 
@@ -208,6 +221,12 @@
                 <span id="totalCount">...</span> مشاركة معتمدة
             </div>
             
+            <!-- حقل البحث الجديد -->
+            <div class="search-container">
+                <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالعنوان أو المعرف..." oninput="applyFilters()" />
+            </div>
+
             <div class="filters-wrapper">
                 <div class="filter-row" id="statusFilters">
                     <button class="filter-btn active" onclick="setStatusFilter('all')">
@@ -348,6 +367,7 @@
         let allSubmissions = [];
         let currentStatusFilter = 'all';
         let currentCategoryFilter = 'all';
+        let searchQuery = '';
         let tempRatings = {}; 
         let currentModalId = null;
         let isTotalManual = false; // حالة تعديل المجموع يدوياً
@@ -398,7 +418,7 @@
                 
                 allSubmissions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 updateStats();
-                renderList();
+                applyFilters(); // استخدام دالة الفلترة الشاملة عند التحميل
             } catch (err) {
                 console.error("Error:", err);
                 document.getElementById('submissionsContainer').innerHTML = `<div class="empty-state">حدث خطأ في الاتصال.</div>`;
@@ -407,18 +427,50 @@
 
         function updateStats() { document.getElementById('totalCount').textContent = allSubmissions.length; }
 
+        // --- دوال الفلترة والبحث الموحدة ---
         window.setStatusFilter = (type) => {
             currentStatusFilter = type;
             document.querySelectorAll('#statusFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
-            renderList();
+            applyFilters();
         };
 
         window.setCategoryFilter = (type) => {
             currentCategoryFilter = type;
             document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => btn.classList.remove('cat-active'));
             event.target.classList.add('cat-active');
-            renderList();
+            applyFilters();
+        };
+
+        // دالة البحث الجديدة
+        window.applyFilters = () => {
+            searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            let filtered = allSubmissions;
+            
+            // 1. فلترة الحالة
+            if (currentStatusFilter === 'pending') filtered = filtered.filter(s => !s.juryTotalScore);
+            if (currentStatusFilter === 'rated') filtered = filtered.filter(s => s.juryTotalScore);
+            
+            // 2. فلترة النوع
+            if (currentCategoryFilter !== 'all') {
+                filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
+            }
+
+            // 3. فلترة البحث (العنوان، المعرف، النوع)
+            if (searchQuery) {
+                filtered = filtered.filter(s => {
+                    const anonId = `ID-${s.id.substring(0, 6).toUpperCase()}`;
+                    const title = (s.title || '').toLowerCase();
+                    const category = (categoryMap[s.categoryType]?.label || '').toLowerCase();
+                    
+                    return anonId.includes(searchQuery) || 
+                           title.includes(searchQuery) || 
+                           category.includes(searchQuery);
+                });
+            }
+
+            renderList(filtered);
         };
 
         // --- نظام التقييم المختلط ---
@@ -534,20 +586,15 @@
             tempRatings[currentModalId]['juryTotalScore'] = total;
         }
 
-        function renderList() {
+        function renderList(dataToRender) {
             const container = document.getElementById('submissionsContainer');
-            let filtered = allSubmissions;
             
-            if (currentStatusFilter === 'pending') filtered = filtered.filter(s => !s.juryTotalScore);
-            if (currentStatusFilter === 'rated') filtered = filtered.filter(s => s.juryTotalScore);
-            
-            if (currentCategoryFilter !== 'all') {
-                filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
+            if (dataToRender.length === 0) { 
+                container.innerHTML = `<div class="empty-state">لا توجد مشاركات مطابقة للفلاتر المحددة.</div>`; 
+                return; 
             }
 
-            if (filtered.length === 0) { container.innerHTML = `<div class="empty-state">لا توجد مشاركات مطابقة للفلاتر المحددة.</div>`; return; }
-
-            container.innerHTML = filtered.map(sub => {
+            container.innerHTML = dataToRender.map(sub => {
                 const isRated = !!sub.juryTotalScore;
                 const anonId = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
                 const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || 'غير محدد', icon: '' };
@@ -669,7 +716,7 @@
                 }
                 
                 closeModal();
-                renderList();
+                applyFilters(); // إعادة تطبيق الفلاتر بعد التحديث
                 showToast('تم حفظ التقييم والملاحظات بنجاح!');
             } catch (err) {
                 console.error(err);
