@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
     <title>لجنة التحكيم - PolyWrites</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -14,6 +14,7 @@
             --bg-white: #ffffff; --text-black: #3c3c3c; --text-gray: #777777; --border-light: #e5e5e5; 
             --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-yellow: #ffc800; 
             --duo-purple: #9b59b6; --radius-lg: 16px; 
+            --poetry-bg: #f9fcfb; --poetry-line: #d5dddc;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
@@ -106,10 +107,33 @@
         .close-modal { background: none; border: none; cursor: pointer; color: var(--text-gray); padding: 0.5rem; margin-right: -0.5rem; }
         .close-modal svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; }
         
+        /* تنسيق المحتوى العادي */
         .full-content { 
             font-size: 1.1rem; line-height: 2; color: #333; text-align: justify; 
             margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
         }
+
+        /* === تنسيق شبكة الشعر العمودي === */
+        .poetry-grid-container {
+            margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
+            background: var(--poetry-bg); border-radius: var(--radius-lg); padding: 1.5rem;
+        }
+        .bayt-row {
+            display: grid;
+            grid-template-columns: 2em 1fr 1fr 2em;
+            gap: 12px;
+            border-bottom: 1px dashed var(--poetry-line);
+            padding: 12px 0;
+            text-align: center;
+            font-family: 'Amiri', serif;
+            font-size: 1.2rem;
+            color: var(--text-black);
+        }
+        .bayt-row:last-child { border-bottom: none; }
+        .bayt-num { color: var(--text-gray); font-size: 0.9rem; font-family: 'Cairo', sans-serif; align-self: center; }
+        .bayt-sadr, .bayt-ajz { word-break: break-word; line-height: 1.8; }
+        .bayt-rawi { color: var(--duo-green); font-size: 0.9rem; font-family: 'Cairo', sans-serif; align-self: center; font-weight: bold; }
+        .bayt-rawi.mismatch { color: var(--duo-red); }
 
         /* نظام التقييم */
         .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
@@ -186,6 +210,7 @@
         @media (max-width: 380px) {
             .rubric-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
             .rating-tools { align-self: stretch; justify-content: space-between; }
+            .bayt-row { grid-template-columns: 1.5em 1fr 1fr 1.5em; gap: 6px; font-size: 1rem; }
         }
     </style>
 </head>
@@ -280,7 +305,9 @@
                 <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <div class="full-content" id="modalContent"></div>
+        
+        <!-- حاوية المحتوى الديناميكي -->
+        <div id="dynamicContentArea"></div>
         
         <div class="rubric-section">
             <div class="rubric-row">
@@ -473,6 +500,55 @@
             renderList(filtered);
         };
 
+        // === منطق تحليل وعرض الشعر العمودي ===
+        const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
+        const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
+
+        function parsePoem(raw) {
+            const shatrs = raw.split(/\r\n?|\n|\u2028/)
+                .flatMap(line => line.split(SPLIT_REGEX))
+                .map(s => s.trim())
+                .filter(s => LETTER_REGEX.test(s));
+            
+            const bayts = [];
+            for (let i = 0; i < shatrs.length; i += 2) {
+                bayts.push([shatrs[i], shatrs[i + 1] || '']);
+            }
+            return { bayts, count: Math.floor(shatrs.length / 2), odd: shatrs.length % 2 === 1 };
+        }
+
+        function getLastLetter(s) {
+            return [...s].reverse().find(c => LETTER_REGEX.test(c)) || '';
+        }
+
+        function renderPoetryView(poemData) {
+            const container = document.getElementById('dynamicContentArea');
+            container.innerHTML = '';
+
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'poetry-grid-container';
+
+            const firstRawi = poemData.bayts[0] ? getLastLetter(poemData.bayts[0][1]) : '';
+
+            poemData.bayts.forEach(([sadr, ajz], i) => {
+                const row = document.createElement('div');
+                row.className = 'bayt-row';
+                
+                const endLetter = getLastLetter(ajz);
+                const isMismatch = endLetter && firstRawi && endLetter !== firstRawi;
+
+                row.innerHTML = `
+                    <span class="bayt-num">${i + 1}</span>
+                    <span class="bayt-sadr">${sadr}</span>
+                    <span class="bayt-ajz">${ajz || '...'}</span>
+                    <span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>
+                `;
+                gridWrapper.appendChild(row);
+            });
+
+            container.appendChild(gridWrapper);
+        }
+
         // --- نظام التقييم المختلط ---
         function renderStars(containerId, criteria, currentVal) {
             const container = document.getElementById(containerId);
@@ -633,7 +709,22 @@
             document.getElementById('modalCategory').innerHTML = `${catInfo.icon} ${catInfo.label}`;
             
             document.getElementById('modalTitle').textContent = sub.title || 'بدون عنوان';
-            document.getElementById('modalContent').textContent = sub.content || '';
+            
+            // === العرض الديناميكي حسب نوع المشاركة ===
+            const contentArea = document.getElementById('dynamicContentArea');
+            contentArea.innerHTML = ''; // تنظيف المنطقة
+            
+            if (sub.categoryType === 'poetry') {
+                // عرض شبكة الشعر
+                const poemData = parsePoem(sub.content || '');
+                renderPoetryView(poemData);
+            } else {
+                // عرض النص العادي
+                const normalContent = document.createElement('div');
+                normalContent.className = 'full-content';
+                normalContent.textContent = sub.content || '';
+                contentArea.appendChild(normalContent);
+            }
             
             // إعادة تعيين الأوضاع
             ratingModes = { creativity: true, topic: true, language: true, structure: true };
