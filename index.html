@@ -15,6 +15,7 @@
             --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-yellow: #ffc800; 
             --duo-purple: #9b59b6; --radius-lg: 16px; 
             --poetry-bg: #f9fcfb; --poetry-line: #d5dddc;
+            --admin-badge: #ff4b4b; /* لون مميز للمراقب */
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
@@ -39,6 +40,14 @@
         .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; align-self: flex-start; display: flex; align-items: center; gap: 6px; }
         .stats-badge svg { width: 16px; height: 16px; fill: currentColor; }
         
+        /* شارة المراقب الشبح */
+        .ghost-mode-badge {
+            background: var(--admin-badge); color: white; padding: 4px 12px; border-radius: 50px;
+            font-size: 0.75rem; font-weight: 800; display: none; align-items: center; gap: 6px;
+            box-shadow: 0 2px 8px rgba(255, 75, 75, 0.3);
+        }
+        .ghost-mode-badge.active { display: inline-flex; }
+
         .filters-wrapper { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
         .filter-row { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
         .filter-row::-webkit-scrollbar { display: none; }
@@ -48,10 +57,9 @@
         .filter-btn.active { background: var(--duo-blue); color: white; border-color: var(--duo-blue); box-shadow: 0 3px 0 #1899d6; }
         .filter-btn.cat-active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
-        /* إخفاء أزرار الفلاتر عند القفل */
-        .filter-btn.locked { display: none !important; } 
+        .filter-btn.locked { display: none !important; opacity: 0.5; pointer-events: none; } 
 
-        /* حقل البحث الجديد */
+        /* حقل البحث */
         .search-container { position: relative; margin-bottom: 0.5rem; }
         .search-input {
             width: 100%; padding: 0.8rem 1rem 0.8rem 2.5rem; border: 2px solid var(--border-light);
@@ -59,10 +67,7 @@
             transition: 0.2s; background: white;
         }
         .search-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
-        .search-icon {
-            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-            width: 18px; height: 18px; fill: var(--text-gray); pointer-events: none;
-        }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; fill: var(--text-gray); pointer-events: none; }
 
         /* القائمة العمودية */
         .submissions-list { display: flex; flex-direction: column; gap: 1.2rem; }
@@ -78,17 +83,11 @@
         .word-count-badge { font-size: 0.7rem; color: var(--duo-blue); font-weight: 700; display: flex; align-items: center; gap: 4px; }
         .word-count-badge svg { width: 14px; height: 14px; fill: currentColor; }
         
-        .category-tag { 
-            display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; 
-            padding: 2px 8px; border-radius: 6px; background: #f0f0f0; margin-bottom: 0.5rem;
-        }
+        .category-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #f0f0f0; margin-bottom: 0.5rem; }
         .category-tag svg { width: 14px; height: 14px; fill: currentColor; }
         
         .item-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; line-height: 1.4; color: var(--text-black); }
-        .item-preview { 
-            font-size: 0.9rem; line-height: 1.6; color: var(--text-gray); 
-            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-        }
+        .item-preview { font-size: 0.9rem; line-height: 1.6; color: var(--text-gray); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         
         .item-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed var(--border-light); }
         .status-tag { font-size: 0.7rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; display: flex; align-items: center; gap: 4px; }
@@ -99,38 +98,18 @@
         .read-more svg { width: 16px; height: 16px; fill: currentColor; }
 
         /* نافذة القراءة والتقييم */
-        #readingModal { 
-            display: none; position: fixed; inset: 0; background: white; z-index: 1000; 
-            overflow-y: auto; padding: 1.5rem; animation: slideUp 0.3s ease;
-        }
+        #readingModal { display: none; position: fixed; inset: 0; background: white; z-index: 1000; overflow-y: auto; padding: 1.5rem; animation: slideUp 0.3s ease; }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
         
         .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; position: sticky; top: 0; background: white; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light); z-index: 10; }
         .close-modal { background: none; border: none; cursor: pointer; color: var(--text-gray); padding: 0.5rem; margin-right: -0.5rem; }
         .close-modal svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; }
         
-        /* تنسيق المحتوى العادي */
-        .full-content { 
-            font-size: 1.1rem; line-height: 2; color: #333; text-align: justify; 
-            margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
-        }
+        .full-content { font-size: 1.1rem; line-height: 2; color: #333; text-align: justify; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light); }
 
-        /* === تنسيق شبكة الشعر العمودي === */
-        .poetry-grid-container {
-            margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light);
-            background: var(--poetry-bg); border-radius: var(--radius-lg); padding: 1.5rem;
-        }
-        .bayt-row {
-            display: grid;
-            grid-template-columns: 2em 1fr 1fr 2em;
-            gap: 12px;
-            border-bottom: 1px dashed var(--poetry-line);
-            padding: 12px 0;
-            text-align: center;
-            font-family: 'Amiri', serif;
-            font-size: 1.2rem;
-            color: var(--text-black);
-        }
+        /* شبكة الشعر العمودي */
+        .poetry-grid-container { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-light); background: var(--poetry-bg); border-radius: var(--radius-lg); padding: 1.5rem; }
+        .bayt-row { display: grid; grid-template-columns: 2em 1fr 1fr 2em; gap: 12px; border-bottom: 1px dashed var(--poetry-line); padding: 12px 0; text-align: center; font-family: 'Amiri', serif; font-size: 1.2rem; color: var(--text-black); }
         .bayt-row:last-child { border-bottom: none; }
         .bayt-num { color: var(--text-gray); font-size: 0.9rem; font-family: 'Cairo', sans-serif; align-self: center; }
         .bayt-sadr, .bayt-ajz { word-break: break-word; line-height: 1.8; }
@@ -140,60 +119,29 @@
         /* نظام التقييم */
         .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
         .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; gap: 10px; }
-        
         .rating-tools { display: flex; align-items: center; gap: 8px; direction: ltr; }
-        
-        .toggle-mode-btn { 
-            background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); 
-            border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center;
-        }
+        .toggle-mode-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
         .toggle-mode-btn:hover { background: #eee; color: var(--duo-blue); }
         .toggle-mode-btn svg { width: 18px; height: 18px; fill: currentColor; }
-
         .stars-container { display: flex; gap: 2px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
         .star-btn.active { color: var(--duo-yellow); }
         .star-btn svg { width: 26px; height: 26px; fill: currentColor; }
-
-        .manual-input {
-            width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px;
-            text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem;
-            color: var(--text-black); outline: none; transition: 0.2s;
-        }
+        .manual-input { width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px; text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem; color: var(--text-black); outline: none; transition: 0.2s; }
         .manual-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
         
-        /* قسم المجموع والملاحظات */
-        .final-score-section {
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-            margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); 
-            border: 2px dashed var(--duo-green); position: relative;
-        }
-        
+        .final-score-section { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); border: 2px dashed var(--duo-green); position: relative; }
         .score-display { font-size: 1.8rem; font-weight: 800; color: var(--duo-green); }
-        
-        .edit-total-btn {
-            background: none; border: none; cursor: pointer; color: var(--text-gray);
-            padding: 4px; border-radius: 50%; transition: 0.2s;
-        }
+        .edit-total-btn { background: none; border: none; cursor: pointer; color: var(--text-gray); padding: 4px; border-radius: 50%; transition: 0.2s; }
         .edit-total-btn:hover { color: var(--duo-blue); background: #f0f0f0; }
         .edit-total-btn svg { width: 20px; height: 20px; fill: currentColor; }
-
-        .total-manual-input {
-            width: 70px; height: 40px; border: 2px solid var(--duo-green); border-radius: 8px;
-            text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1.2rem;
-            color: var(--duo-green); outline: none; display: none;
-        }
+        .total-manual-input { width: 70px; height: 40px; border: 2px solid var(--duo-green); border-radius: 8px; text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1.2rem; color: var(--duo-green); outline: none; display: none; }
         .total-manual-input:focus { background: #f0fff4; }
 
-        /* خانة الملاحظات */
         .notes-section { margin-bottom: 1.5rem; }
         .notes-label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
         .notes-label svg { width: 18px; height: 18px; fill: currentColor; }
-        .notes-textarea {
-            width: 100%; min-height: 100px; padding: 1rem; border: 2px solid var(--border-light);
-            border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 0.95rem;
-            resize: vertical; outline: none; transition: 0.2s; background: #fafafa;
-        }
+        .notes-textarea { width: 100%; min-height: 100px; padding: 1rem; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-family: 'Cairo'; font-size: 0.95rem; resize: vertical; outline: none; transition: 0.2s; background: #fafafa; }
         .notes-textarea:focus { border-color: var(--duo-blue); background: white; }
 
         .submit-rating-btn { width: 100%; padding: 1rem; border-radius: var(--radius-lg); background: var(--duo-green); color: white; font-weight: 800; border: none; cursor: pointer; box-shadow: 0 5px 0 var(--duo-green-shadow); transition: 0.1s; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -235,10 +183,17 @@
             <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             PolyWrites | Jury
         </div>
-        <button onclick="logout()" style="background:none; border:none; color:#ff4b4b; font-weight:700; cursor:pointer; font-family:'Cairo'; font-size:0.9rem; display: flex; align-items: center; gap: 4px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            خروج
-        </button>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <!-- شارة وضع المراقبة -->
+            <span id="ghostBadge" class="ghost-mode-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                وضع المراقبة
+            </span>
+            <button onclick="logout()" style="background:none; border:none; color:#ff4b4b; font-weight:700; cursor:pointer; font-family:'Cairo'; font-size:0.9rem; display: flex; align-items: center; gap: 4px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                خروج
+            </button>
+        </div>
     </header>
 
     <main id="juryContent" style="display:none;">
@@ -248,7 +203,6 @@
                 <span id="totalCount">...</span> مشاركة معتمدة
             </div>
             
-            <!-- حقل البحث -->
             <div class="search-container">
                 <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="searchInput" class="search-input" placeholder="ابحث بالعنوان أو المعرف..." oninput="applyFilters()" />
@@ -308,7 +262,6 @@
             </button>
         </div>
         
-        <!-- حاوية المحتوى الديناميكي -->
         <div id="dynamicContentArea"></div>
         
         <div class="rubric-section">
@@ -354,7 +307,6 @@
             </div>
         </div>
 
-        <!-- قسم المجموع النهائي القابل للتعديل -->
         <div class="final-score-section">
             <span class="score-display" id="modalTotalScoreDisplay">المجموع: 0 / 20</span>
             <input type="number" class="total-manual-input" id="totalManualInput" min="0" max="20" step="0.5" onchange="updateManualTotal(this.value)">
@@ -363,7 +315,6 @@
             </button>
         </div>
 
-        <!-- خانة الملاحظات -->
         <div class="notes-section">
             <label class="notes-label">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
@@ -400,13 +351,11 @@
         let tempRatings = {}; 
         let currentModalId = null;
         let isTotalManual = false;
-        let currentUserJudgeConfig = null; // لتخزين إعدادات الحكم الحالي
+        let currentUserJudgeConfig = null; 
         
-        let ratingModes = {
-            creativity: true, topic: true, language: true, structure: true
-        };
+        let ratingModes = { creativity: true, topic: true, language: true, structure: true };
 
-        // === ملف إعدادات الحكام (يمكنك إضافة المزيد هنا) ===
+        // === إعدادات الحكام والمراقبين ===
         const JUDGES_CONFIG = [
           { 
             email: "Yousbzn@gmail.com", 
@@ -414,11 +363,16 @@
             specialty: "short_story", 
             allowedCategories: ["short_story"] 
           },
-          // أضف باقي الحكام هنا بنفس الصيغة
-          // { email: "admin@polywrites.com", name: "المشرف العام", specialty: "supervisor", allowedCategories: ["short_story", "poetry", "literary_essay"] }
+          // === حساب المراقب الشبح ===
+          { 
+            email: "nidalbenyakhelf@gmail.com", 
+            name: "المشرف العام", 
+            specialty: "supervisor", 
+            allowedCategories: ["short_story", "poetry", "literary_essay"],
+            isGhost: true // علامة خاصة للمراقب
+          }
         ];
 
-        // أيقونات الفئات
         const icons = {
             story: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
             poetry: '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>',
@@ -431,65 +385,56 @@
             'literary_essay': { label: 'مقال أدبي', icon: icons.essay }
         };
 
-        // === مراقبة حالة تسجيل الدخول وتطبيق الصلاحيات ===
         auth.onAuthStateChanged((user) => {
             if (user) {
-                // البحث عن إعدادات الحكم الحالي
                 currentUserJudgeConfig = JUDGES_CONFIG.find(j => j.email.toLowerCase() === user.email.toLowerCase());
                 
                 if (currentUserJudgeConfig) {
                     document.getElementById('loginOverlay').style.display = 'none';
                     document.getElementById('juryContent').style.display = 'block';
                     
-                    // تطبيق فلتر التخصص تلقائياً إذا لم يكن مشرفاً عاماً
+                    // تفعيل شارة المراقب إذا كان Ghost
+                    if (currentUserJudgeConfig.isGhost) {
+                        document.getElementById('ghostBadge').classList.add('active');
+                    }
+
                     if (currentUserJudgeConfig.specialty !== 'supervisor') {
                         const allowedCat = currentUserJudgeConfig.allowedCategories[0];
                         setCategoryFilter(allowedCat);
-                        lockCategoryFilters(allowedCat); // قفل الفلاتر الأخرى
+                        lockCategoryFilters(allowedCat);
                     } else {
-                        // المشرف يرى كل شيء
                         setStatusFilter('all');
                     }
                     
                     fetchSubmissions();
                 } else {
-                    // بريد غير مسجل في قائمة الحكام
                     alert("عذراً، هذا البريد الإلكتروني غير مسجل كلجنة تحكيم.");
                     auth.signOut();
                 }
             } else {
                 document.getElementById('loginOverlay').style.display = 'flex';
                 document.getElementById('juryContent').style.display = 'none';
+                document.getElementById('ghostBadge').classList.remove('active');
                 currentUserJudgeConfig = null;
             }
         });
 
-        // دالة لقفل وإخفاء أزرار الفلاتر غير المسموحة
         function lockCategoryFilters(allowedCategory) {
             document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => {
                 const cat = btn.getAttribute('data-cat');
-                if (cat !== 'all' && cat !== allowedCategory) {
-                    btn.classList.add('locked');
-                }
+                if (cat !== 'all' && cat !== allowedCategory) btn.classList.add('locked');
             });
         }
 
         async function handleLogin() {
-            try {
-                await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPass').value);
-            } catch (error) {
-                document.getElementById('loginError').style.display = 'block';
-            }
+            try { await auth.signInWithEmailAndPassword(document.getElementById('loginEmail').value, document.getElementById('loginPass').value); } 
+            catch (error) { document.getElementById('loginError').style.display = 'block'; }
         }
         window.logout = () => { auth.signOut().then(() => window.location.reload()); }
 
         async function fetchSubmissions() {
             try {
-                const snapshot = await db.collection('writing_contest_submissions')
-                    .where('approved', '==', true)
-                    .orderBy('submittedAt', 'desc')
-                    .get();
-                
+                const snapshot = await db.collection('writing_contest_submissions').where('approved', '==', true).orderBy('submittedAt', 'desc').get();
                 allSubmissions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 updateStats();
                 applyFilters();
@@ -501,7 +446,6 @@
 
         function updateStats() { document.getElementById('totalCount').textContent = allSubmissions.length; }
 
-        // --- دوال الفلترة والبحث ---
         window.setStatusFilter = (type) => {
             currentStatusFilter = type;
             document.querySelectorAll('#statusFilters .filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -512,7 +456,6 @@
         window.setCategoryFilter = (type) => {
             currentCategoryFilter = type;
             document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => btn.classList.remove('cat-active'));
-            // البحث عن الزر المطابق وتفعيله حتى لو كان مخفياً
             const targetBtn = document.querySelector(`#categoryFilters .filter-btn[data-cat="${type}"]`);
             if(targetBtn) targetBtn.classList.add('cat-active');
             applyFilters();
@@ -521,17 +464,9 @@
         window.applyFilters = () => {
             searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
             let filtered = allSubmissions;
-            
-            // 1. فلترة الحالة
             if (currentStatusFilter === 'pending') filtered = filtered.filter(s => !s.juryTotalScore);
             if (currentStatusFilter === 'rated') filtered = filtered.filter(s => s.juryTotalScore);
-            
-            // 2. فلترة النوع (تطبق تلقائياً بناءً على صلاحيات الحكم)
-            if (currentCategoryFilter !== 'all') {
-                filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
-            }
-
-            // 3. فلترة البحث
+            if (currentCategoryFilter !== 'all') filtered = filtered.filter(s => s.categoryType === currentCategoryFilter);
             if (searchQuery) {
                 filtered = filtered.filter(s => {
                     const anonId = `ID-${s.id.substring(0, 6).toUpperCase()}`;
@@ -540,27 +475,20 @@
                     return anonId.includes(searchQuery) || title.includes(searchQuery) || category.includes(searchQuery);
                 });
             }
-
             renderList(filtered);
         };
 
-        // === منطق تحليل وعرض الشعر العمودي ===
         const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
         const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
 
         function parsePoem(raw) {
-            const shatrs = raw.split(/\r\n?|\n|\u2028/)
-                .flatMap(line => line.split(SPLIT_REGEX))
-                .map(s => s.trim())
-                .filter(s => LETTER_REGEX.test(s));
+            const shatrs = raw.split(/\r\n?|\n|\u2028/).flatMap(line => line.split(SPLIT_REGEX)).map(s => s.trim()).filter(s => LETTER_REGEX.test(s));
             const bayts = [];
             for (let i = 0; i < shatrs.length; i += 2) bayts.push([shatrs[i], shatrs[i + 1] || '']);
             return { bayts, count: Math.floor(shatrs.length / 2), odd: shatrs.length % 2 === 1 };
         }
 
-        function getLastLetter(s) {
-            return [...s].reverse().find(c => LETTER_REGEX.test(c)) || '';
-        }
+        function getLastLetter(s) { return [...s].reverse().find(c => LETTER_REGEX.test(c)) || ''; }
 
         function renderPoetryView(poemData) {
             const container = document.getElementById('dynamicContentArea');
@@ -568,24 +496,17 @@
             const gridWrapper = document.createElement('div');
             gridWrapper.className = 'poetry-grid-container';
             const firstRawi = poemData.bayts[0] ? getLastLetter(poemData.bayts[0][1]) : '';
-
             poemData.bayts.forEach(([sadr, ajz], i) => {
                 const row = document.createElement('div');
                 row.className = 'bayt-row';
                 const endLetter = getLastLetter(ajz);
                 const isMismatch = endLetter && firstRawi && endLetter !== firstRawi;
-                row.innerHTML = `
-                    <span class="bayt-num">${i + 1}</span>
-                    <span class="bayt-sadr">${sadr}</span>
-                    <span class="bayt-ajz">${ajz || '...'}</span>
-                    <span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>
-                `;
+                row.innerHTML = `<span class="bayt-num">${i + 1}</span><span class="bayt-sadr">${sadr}</span><span class="bayt-ajz">${ajz || '...'}</span><span class="bayt-rawi ${isMismatch ? 'mismatch' : ''}" title="${isMismatch ? 'اختلاف في القافية' : ''}">${endLetter}</span>`;
                 gridWrapper.appendChild(row);
             });
             container.appendChild(gridWrapper);
         }
 
-        // --- نظام التقييم ---
         function renderStars(containerId, criteria, currentVal) {
             const container = document.getElementById(containerId);
             if(!container) return;
@@ -605,9 +526,7 @@
                 starsEl.style.display = 'flex'; inputEl.style.display = 'none';
                 const criteriaMap = {'creativity':'score_creativity', 'topic':'score_topic', 'language':'score_language', 'structure':'score_structure'};
                 renderStars(`stars-${key}`, criteriaMap[key], getTempOrSavedValue(criteriaMap[key]));
-            } else {
-                starsEl.style.display = 'none'; inputEl.style.display = 'block'; inputEl.focus();
-            }
+            } else { starsEl.style.display = 'none'; inputEl.style.display = 'block'; inputEl.focus(); }
         };
 
         window.updateManualRating = (criteria, value) => {
@@ -669,32 +588,17 @@
 
         function renderList(dataToRender) {
             const container = document.getElementById('submissionsContainer');
-            if (dataToRender.length === 0) { 
-                container.innerHTML = `<div class="empty-state">لا توجد مشاركات مطابقة للفلاتر المحددة.</div>`; return; 
-            }
+            if (dataToRender.length === 0) { container.innerHTML = `<div class="empty-state">لا توجد مشاركات مطابقة للفلاتر المحددة.</div>`; return; }
             container.innerHTML = dataToRender.map(sub => {
                 const isRated = !!sub.juryTotalScore;
                 const anonId = `ID-${sub.id.substring(0, 6).toUpperCase()}`;
                 const catInfo = categoryMap[sub.categoryType] || { label: sub.categoryType || 'غير محدد', icon: '' };
-                return `
-                <div class="submission-item ${isRated ? 'rated' : ''}" onclick="openModal('${sub.id}')">
-                    <div class="item-header">
-                        <div class="anon-id">${anonId}</div>
-                        <div class="word-count-badge">
-                            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                            ${sub.wordCount || 0} ${sub.categoryType === 'poetry' ? 'بيت' : 'كلمة'}
-                        </div>
-                    </div>
+                return `<div class="submission-item ${isRated ? 'rated' : ''}" onclick="openModal('${sub.id}')">
+                    <div class="item-header"><div class="anon-id">${anonId}</div><div class="word-count-badge"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>${sub.wordCount || 0} ${sub.categoryType === 'poetry' ? 'بيت' : 'كلمة'}</div></div>
                     <div class="category-tag">${catInfo.icon} ${catInfo.label}</div>
                     <h3 class="item-title">${sub.title || 'بدون عنوان'}</h3>
                     <div class="item-preview">${sub.content || ''}</div>
-                    <div class="item-footer">
-                        <span class="status-tag ${isRated ? 'tag-rated' : 'tag-pending'}">
-                            ${isRated ? '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'}
-                            ${isRated ? `تم التقييم (${sub.juryTotalScore}/20)` : 'قيد الانتظار'}
-                        </span>
-                        <span class="read-more">اقرأ وقيّم <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                    </div>
+                    <div class="item-footer"><span class="status-tag ${isRated ? 'tag-rated' : 'tag-pending'}">${isRated ? '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'}${isRated ? `تم التقييم (${sub.juryTotalScore}/20)` : 'قيد الانتظار'}</span><span class="read-more">اقرأ وقيّم <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></div>
                 </div>`;
             }).join('');
         }
@@ -704,11 +608,12 @@
             const sub = allSubmissions.find(s => s.id === id);
             if(!sub) return;
 
-            // === طبقة حماية إضافية: منع تقييم نوع غير مخصص للحكم ===
+            // حماية إضافية: منع المراقب من التقييم إذا أردت ذلك (اختياري)
+            // if (currentUserJudgeConfig?.isGhost) { showToast("⚠️ أنت في وضع المراقبة فقط!"); return; }
+
             if (currentUserJudgeConfig && currentUserJudgeConfig.specialty !== 'supervisor') {
                 if (!currentUserJudgeConfig.allowedCategories.includes(sub.categoryType)) {
-                    showToast("⚠️ عذراً، لا يمكنك تقييم هذا النوع الأدبي!");
-                    return;
+                    showToast("⚠️ عذراً، لا يمكنك تقييم هذا النوع الأدبي!"); return;
                 }
             }
 
@@ -719,9 +624,8 @@
             
             const contentArea = document.getElementById('dynamicContentArea');
             contentArea.innerHTML = '';
-            if (sub.categoryType === 'poetry') {
-                renderPoetryView(parsePoem(sub.content || ''));
-            } else {
+            if (sub.categoryType === 'poetry') renderPoetryView(parsePoem(sub.content || ''));
+            else {
                 const normalContent = document.createElement('div');
                 normalContent.className = 'full-content';
                 normalContent.textContent = sub.content || '';
@@ -771,15 +675,22 @@
         window.submitCurrentRating = async () => {
             if(!currentModalId) return;
             const ratings = tempRatings[currentModalId];
-            if (!ratings || Object.keys(ratings).length < 4) { 
-                showToast('يرجى تقييم جميع المعايير الأربعة أولاً'); return; 
-            }
+            if (!ratings || Object.keys(ratings).length < 4) { showToast('يرجى تقييم جميع المعايير الأربعة أولاً'); return; }
             const finalScore = ratings.juryTotalScore || 0;
             const notes = document.getElementById('judgeNotes').value.trim();
             const btn = document.getElementById('modalSubmitBtn');
             btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
 
             try {
+                // إذا كنت مراقباً، لا نحفظ التقييم في قاعدة البيانات الرئيسية
+                if (currentUserJudgeConfig?.isGhost) {
+                    showToast("👻 تم التقييم في وضع المراقبة (لم يتم الحفظ فعلياً)");
+                    closeModal();
+                    btn.disabled = false; 
+                    btn.innerHTML = `<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> اعتماد التقييم النهائي`;
+                    return;
+                }
+
                 await db.collection('writing_contest_submissions').doc(currentModalId).update({
                     ...ratings, juryTotalScore: finalScore, judgeNotes: notes,
                     ratedAt: firebase.firestore.FieldValue.serverTimestamp()
