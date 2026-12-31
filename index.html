@@ -15,7 +15,7 @@
             --duo-green: #58cc02; --duo-green-shadow: #46a302; --duo-blue: #1cb0f6; --duo-yellow: #ffc800; 
             --duo-purple: #9b59b6; --radius-lg: 16px; 
             --poetry-bg: #f9fcfb; --poetry-line: #d5dddc;
-            --admin-badge: #ff4b4b; /* لون مميز للمراقب */
+            --admin-badge: #ff4b4b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { font-family: 'Cairo', sans-serif; background-color: var(--bg-white); color: var(--text-black); min-height: 100vh; display: flex; flex-direction: column; }
@@ -40,7 +40,6 @@
         .stats-badge { background: #f0f0f0; padding: 0.4rem 0.8rem; border-radius: 50px; font-weight: 700; font-size: 0.8rem; align-self: flex-start; display: flex; align-items: center; gap: 6px; }
         .stats-badge svg { width: 16px; height: 16px; fill: currentColor; }
         
-        /* شارة المراقب الشبح */
         .ghost-mode-badge {
             background: var(--admin-badge); color: white; padding: 4px 12px; border-radius: 50px;
             font-size: 0.75rem; font-weight: 800; display: none; align-items: center; gap: 6px;
@@ -59,7 +58,6 @@
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
         .filter-btn.locked { display: none !important; opacity: 0.5; pointer-events: none; } 
 
-        /* حقل البحث */
         .search-container { position: relative; margin-bottom: 0.5rem; }
         .search-input {
             width: 100%; padding: 0.8rem 1rem 0.8rem 2.5rem; border: 2px solid var(--border-light);
@@ -116,18 +114,28 @@
         .bayt-rawi { color: var(--duo-green); font-size: 0.9rem; font-family: 'Cairo', sans-serif; align-self: center; font-weight: bold; }
         .bayt-rawi.mismatch { color: var(--duo-red); }
 
-        /* نظام التقييم */
+        /* نظام التقييم الديناميكي */
         .rubric-section { background: #f9f9f9; border-radius: var(--radius-lg); padding: 1.2rem; margin-bottom: 1rem; }
-        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 700; gap: 10px; }
-        .rating-tools { display: flex; align-items: center; gap: 8px; direction: ltr; }
-        .toggle-mode-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .rubric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; font-size: 0.9rem; font-weight: 700; gap: 10px; flex-wrap: wrap; }
+        .rating-tools { display: flex; align-items: center; gap: 8px; direction: ltr; flex: 1; justify-content: flex-end; }
+        
+        .toggle-mode-btn { 
+            background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-gray); 
+            border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+        }
         .toggle-mode-btn:hover { background: #eee; color: var(--duo-blue); }
         .toggle-mode-btn svg { width: 18px; height: 18px; fill: currentColor; }
+
         .stars-container { display: flex; gap: 2px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 0; color: #e5e5e5; transition: 0.2s; }
         .star-btn.active { color: var(--duo-yellow); }
         .star-btn svg { width: 26px; height: 26px; fill: currentColor; }
-        .manual-input { width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px; text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem; color: var(--text-black); outline: none; transition: 0.2s; }
+
+        .manual-input {
+            width: 50px; height: 36px; border: 2px solid var(--border-light); border-radius: 8px;
+            text-align: center; font-family: 'Cairo'; font-weight: 800; font-size: 1rem;
+            color: var(--text-black); outline: none; transition: 0.2s;
+        }
         .manual-input:focus { border-color: var(--duo-blue); background: #f9fcff; }
         
         .final-score-section { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 1.5rem 0; padding: 1rem; background: white; border-radius: var(--radius-lg); border: 2px dashed var(--duo-green); position: relative; }
@@ -184,7 +192,6 @@
             PolyWrites | Jury
         </div>
         <div style="display:flex; align-items:center; gap:1rem;">
-            <!-- شارة وضع المراقبة -->
             <span id="ghostBadge" class="ghost-mode-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 وضع المراقبة
@@ -264,47 +271,9 @@
         
         <div id="dynamicContentArea"></div>
         
-        <div class="rubric-section">
-            <div class="rubric-row">
-                <span>1. الفكرة والرؤية</span>
-                <div class="rating-tools" id="tools-creativity">
-                    <div class="stars-container" id="stars-creativity"></div>
-                    <input type="number" class="manual-input" id="input-creativity" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_creativity', this.value)">
-                    <button class="toggle-mode-btn" onclick="toggleRatingMode('creativity')" title="تبديل وضع التقييم">
-                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    </button>
-                </div>
-            </div>
-            <div class="rubric-row">
-                <span>2. الأسلوب واللغة</span>
-                <div class="rating-tools" id="tools-topic">
-                    <div class="stars-container" id="stars-topic"></div>
-                    <input type="number" class="manual-input" id="input-topic" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_topic', this.value)">
-                    <button class="toggle-mode-btn" onclick="toggleRatingMode('topic')" title="تبديل وضع التقييم">
-                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    </button>
-                </div>
-            </div>
-            <div class="rubric-row">
-                <span>3. البناء الفني</span>
-                <div class="rating-tools" id="tools-language">
-                    <div class="stars-container" id="stars-language"></div>
-                    <input type="number" class="manual-input" id="input-language" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_language', this.value)">
-                    <button class="toggle-mode-btn" onclick="toggleRatingMode('language')" title="تبديل وضع التقييم">
-                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    </button>
-                </div>
-            </div>
-            <div class="rubric-row">
-                <span>4. الأصالة والإبداع</span>
-                <div class="rating-tools" id="tools-structure">
-                    <div class="stars-container" id="stars-structure"></div>
-                    <input type="number" class="manual-input" id="input-structure" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('score_structure', this.value)">
-                    <button class="toggle-mode-btn" onclick="toggleRatingMode('structure')" title="تبديل وضع التقييم">
-                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                    </button>
-                </div>
-            </div>
+        <!-- قسم المعايير الديناميكي -->
+        <div class="rubric-section" id="rubricSection">
+            <!-- سيتم ملؤه بواسطة JavaScript -->
         </div>
 
         <div class="final-score-section">
@@ -318,9 +287,9 @@
         <div class="notes-section">
             <label class="notes-label">
                 <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                ملاحظات المحكم:
+                ملاحظات المحكم <span style="color:var(--duo-red)">*</span>:
             </label>
-            <textarea id="judgeNotes" class="notes-textarea" placeholder="اكتب ملاحظاتك حول نقاط القوة والضعف هنا..."></textarea>
+            <textarea id="judgeNotes" class="notes-textarea" placeholder="اكتب ملاحظاتك حول نقاط القوة والضعف هنا... (إلزامي للاعتماد)"></textarea>
         </div>
 
         <button class="submit-rating-btn" id="modalSubmitBtn" onclick="submitCurrentRating()">
@@ -353,24 +322,34 @@
         let isTotalManual = false;
         let currentUserJudgeConfig = null; 
         
-        let ratingModes = { creativity: true, topic: true, language: true, structure: true };
+        // === معايير التقييم حسب الجنس الأدبي ===
+        const RUBRICS = {
+            short_story: [
+                { id: 'idea', label: 'الفكرة وعمق المعالجة' },
+                { id: 'structure', label: 'البناء السردي والحبكة' },
+                { id: 'characters', label: 'بناء الشخصيات' },
+                { id: 'language', label: 'اللغة والأسلوب' }
+            ],
+            poetry: [
+                { id: 'vision', label: 'الفكرة وعمق الرؤية' },
+                { id: 'emotion', label: 'الإحساس والتأثير الوجداني' },
+                { id: 'imagery', label: 'الأسلوب والصور الشعرية' },
+                { id: 'music', label: 'الموسيقى الشعرية والإيقاع' }
+            ],
+            literary_essay: [
+                { id: 'topic', label: 'الفكرة والموضوع' },
+                { id: 'depth', label: 'العمق والتحليل' },
+                { id: 'coherence', label: 'الترابط والتنظيم' },
+                { id: 'evidence', label: 'الشواهد والأمثلة' }
+            ]
+        };
+
+        let ratingModes = {}; // { criteriaId: true/false }
 
         // === إعدادات الحكام والمراقبين ===
         const JUDGES_CONFIG = [
-          { 
-            email: "Yousbzn@gmail.com", 
-            name: "Ben meziane yousra", 
-            specialty: "short_story", 
-            allowedCategories: ["short_story"] 
-          },
-          // === حساب المراقب الشبح ===
-          { 
-            email: "nidalbenyakhelf@gmail.com", 
-            name: "المشرف العام", 
-            specialty: "supervisor", 
-            allowedCategories: ["short_story", "poetry", "literary_essay"],
-            isGhost: true // علامة خاصة للمراقب
-          }
+          { email: "Yousbzn@gmail.com", name: "Ben meziane yousra", specialty: "short_story", allowedCategories: ["short_story"] },
+          { email: "nidalbenyakhelf@gmail.com", name: "المشرف العام", specialty: "supervisor", allowedCategories: ["short_story", "poetry", "literary_essay"], isGhost: true }
         ];
 
         const icons = {
@@ -393,9 +372,11 @@
                     document.getElementById('loginOverlay').style.display = 'none';
                     document.getElementById('juryContent').style.display = 'block';
                     
-                    // تفعيل شارة المراقب إذا كان Ghost
                     if (currentUserJudgeConfig.isGhost) {
                         document.getElementById('ghostBadge').classList.add('active');
+                        showToast("👻 مرحباً بك في وضع المراقبة. يمكنك رؤية كل شيء دون التأثير على النتائج.");
+                    } else {
+                        showToast(`مرحباً أستاذ ${currentUserJudgeConfig.name}، يمكنك البدء في التقييم الآن!`);
                     }
 
                     if (currentUserJudgeConfig.specialty !== 'supervisor') {
@@ -478,6 +459,7 @@
             renderList(filtered);
         };
 
+        // === منطق الشعر ===
         const LETTER_REGEX = /[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]/;
         const SPLIT_REGEX = /\t+| {4,}|(?:^|\s)(?:[*=_~\-–—ـ.…•]{2,}|[*|•…])(?=\s|$)/;
 
@@ -507,6 +489,38 @@
             container.appendChild(gridWrapper);
         }
 
+        // === بناء واجهة التقييم الديناميكية ===
+        function renderRubricUI(categoryType) {
+            const section = document.getElementById('rubricSection');
+            section.innerHTML = '';
+            const rubrics = RUBRICS[categoryType] || RUBRICS.short_story; // افتراضي للقصة
+            
+            // إعادة تعيين أوضاع التقييم
+            ratingModes = {};
+
+            rubrics.forEach(rubric => {
+                ratingModes[rubric.id] = true; // الافتراضي نجوم
+                
+                const row = document.createElement('div');
+                row.className = 'rubric-row';
+                
+                row.innerHTML = `
+                    <span>${rubric.label}</span>
+                    <div class="rating-tools" id="tools-${rubric.id}">
+                        <div class="stars-container" id="stars-${rubric.id}"></div>
+                        <input type="number" class="manual-input" id="input-${rubric.id}" min="0" max="5" step="0.5" style="display:none;" onchange="updateManualRating('${rubric.id}', this.value)">
+                        <button class="toggle-mode-btn" onclick="toggleRatingMode('${rubric.id}')" title="تبديل وضع التقييم">
+                            <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        </button>
+                    </div>
+                `;
+                section.appendChild(row);
+                
+                // رسم النجوم الأولية
+                renderStars(`stars-${rubric.id}`, rubric.id, getTempOrSavedValue(rubric.id));
+            });
+        }
+
         function renderStars(containerId, criteria, currentVal) {
             const container = document.getElementById(containerId);
             if(!container) return;
@@ -524,16 +538,19 @@
             const inputEl = document.getElementById(`input-${key}`);
             if (ratingModes[key]) {
                 starsEl.style.display = 'flex'; inputEl.style.display = 'none';
-                const criteriaMap = {'creativity':'score_creativity', 'topic':'score_topic', 'language':'score_language', 'structure':'score_structure'};
-                renderStars(`stars-${key}`, criteriaMap[key], getTempOrSavedValue(criteriaMap[key]));
-            } else { starsEl.style.display = 'none'; inputEl.style.display = 'block'; inputEl.focus(); }
+                renderStars(`stars-${key}`, key, getTempOrSavedValue(key));
+            } else { 
+                starsEl.style.display = 'none'; inputEl.style.display = 'block'; 
+                inputEl.value = getTempOrSavedValue(key);
+                inputEl.focus(); 
+            }
         };
 
         window.updateManualRating = (criteria, value) => {
             let numVal = parseFloat(value);
             if (isNaN(numVal)) numVal = 0; if (numVal > 5) numVal = 5; if (numVal < 0) numVal = 0;
             updateTempRating(criteria, numVal);
-            document.getElementById(`input-${criteria.replace('score_', '')}`).value = numVal;
+            document.getElementById(`input-${criteria}`).value = numVal;
         };
 
         function getTempOrSavedValue(key) {
@@ -546,9 +563,10 @@
             if(sub?.juryTotalScore) return;
             if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
             tempRatings[currentModalId][criteria] = score;
-            const key = criteria.replace('score_', '');
-            if(ratingModes[key]) renderStars(`stars-${key}`, criteria, score);
-            else document.getElementById(`input-${key}`).value = score;
+            
+            if(ratingModes[criteria]) renderStars(`stars-${criteria}`, criteria, score);
+            else document.getElementById(`input-${criteria}`).value = score;
+            
             if (!isTotalManual) updateCalculatedTotal();
         };
 
@@ -579,8 +597,11 @@
         };
 
         function updateCalculatedTotal() {
-            const getVal = (k) => getTempOrSavedValue(k);
-            const total = getVal('score_creativity') + getVal('score_topic') + getVal('score_language') + getVal('score_structure');
+            // جمع كل المعايير الموجودة حالياً في الواجهة
+            let total = 0;
+            const rubrics = RUBRICS[allSubmissions.find(s=>s.id===currentModalId)?.categoryType] || RUBRICS.short_story;
+            rubrics.forEach(r => total += (getTempOrSavedValue(r.id) || 0));
+            
             document.getElementById('modalTotalScoreDisplay').textContent = `المجموع: ${total} / 20`;
             if (!tempRatings[currentModalId]) tempRatings[currentModalId] = {};
             tempRatings[currentModalId]['juryTotalScore'] = total;
@@ -608,9 +629,6 @@
             const sub = allSubmissions.find(s => s.id === id);
             if(!sub) return;
 
-            // حماية إضافية: منع المراقب من التقييم إذا أردت ذلك (اختياري)
-            // if (currentUserJudgeConfig?.isGhost) { showToast("⚠️ أنت في وضع المراقبة فقط!"); return; }
-
             if (currentUserJudgeConfig && currentUserJudgeConfig.specialty !== 'supervisor') {
                 if (!currentUserJudgeConfig.allowedCategories.includes(sub.categoryType)) {
                     showToast("⚠️ عذراً، لا يمكنك تقييم هذا النوع الأدبي!"); return;
@@ -632,21 +650,14 @@
                 contentArea.appendChild(normalContent);
             }
             
-            ratingModes = { creativity: true, topic: true, language: true, structure: true };
+            // بناء واجهة التقييم الخاصة بهذا النوع
+            renderRubricUI(sub.categoryType);
+            
             isTotalManual = false;
-            ['creativity', 'topic', 'language', 'structure'].forEach(key => {
-                document.getElementById(`stars-${key}`).style.display = 'flex';
-                document.getElementById(`input-${key}`).style.display = 'none';
-            });
             document.getElementById('modalTotalScoreDisplay').style.display = 'block';
             document.getElementById('totalManualInput').style.display = 'none';
             document.getElementById('editTotalBtn').style.color = 'var(--text-gray)';
 
-            const getVal = (k) => getTempOrSavedValue(k);
-            renderStars('stars-creativity', 'score_creativity', getVal('score_creativity'));
-            renderStars('stars-topic', 'score_topic', getVal('score_topic'));
-            renderStars('stars-language', 'score_language', getVal('score_language'));
-            renderStars('stars-structure', 'score_structure', getVal('score_structure'));
             updateCalculatedTotal();
             
             document.getElementById('judgeNotes').value = sub.judgeNotes || '';
@@ -674,15 +685,31 @@
 
         window.submitCurrentRating = async () => {
             if(!currentModalId) return;
-            const ratings = tempRatings[currentModalId];
-            if (!ratings || Object.keys(ratings).length < 4) { showToast('يرجى تقييم جميع المعايير الأربعة أولاً'); return; }
-            const finalScore = ratings.juryTotalScore || 0;
+            const sub = allSubmissions.find(s => s.id === currentModalId);
             const notes = document.getElementById('judgeNotes').value.trim();
+            
+            // التحقق من الملاحظات
+            if (!notes) {
+                showToast("⚠️ يرجى كتابة ملاحظات قبل اعتماد التقييم!");
+                document.getElementById('judgeNotes').focus();
+                return;
+            }
+
+            // التحقق من اكتمال المعايير
+            const rubrics = RUBRICS[sub.categoryType] || RUBRICS.short_story;
+            const ratings = tempRatings[currentModalId] || {};
+            const missingCriteria = rubrics.some(r => !ratings[r.id]);
+            
+            if (missingCriteria) {
+                showToast("⚠️ يرجى تقييم جميع المعايير الأربعة أولاً");
+                return;
+            }
+
+            const finalScore = ratings.juryTotalScore || 0;
             const btn = document.getElementById('modalSubmitBtn');
             btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
 
             try {
-                // إذا كنت مراقباً، لا نحفظ التقييم في قاعدة البيانات الرئيسية
                 if (currentUserJudgeConfig?.isGhost) {
                     showToast("👻 تم التقييم في وضع المراقبة (لم يتم الحفظ فعلياً)");
                     closeModal();
@@ -691,12 +718,14 @@
                     return;
                 }
 
-                await db.collection('writing_contest_submissions').doc(currentModalId).update({
-                    ...ratings, juryTotalScore: finalScore, judgeNotes: notes,
-                    ratedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                const sub = allSubmissions.find(s => s.id === currentModalId);
-                if (sub) { sub.juryTotalScore = finalScore; sub.judgeNotes = notes; Object.assign(sub, ratings); }
+                // حفظ جميع المعايير الفردية + المجموع + الملاحظات
+                const updateData = { ...ratings, juryTotalScore: finalScore, judgeNotes: notes, ratedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                
+                await db.collection('writing_contest_submissions').doc(currentModalId).update(updateData);
+                
+                const localSub = allSubmissions.find(s => s.id === currentModalId);
+                if (localSub) { Object.assign(localSub, updateData); }
+                
                 closeModal(); applyFilters();
                 showToast('تم حفظ التقييم والملاحظات بنجاح!');
             } catch (err) {
