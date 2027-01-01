@@ -56,7 +56,8 @@
         .filter-btn.active { background: var(--duo-blue); color: white; border-color: var(--duo-blue); box-shadow: 0 3px 0 #1899d6; }
         .filter-btn.cat-active { background: var(--duo-purple); color: white; border-color: #8e44ad; box-shadow: 0 3px 0 #8e44ad; }
         .filter-btn:active { transform: translateY(3px); box-shadow: none; }
-        .filter-btn.locked { display: none !important; opacity: 0.5; pointer-events: none; } 
+        /* إخفاء الأزرار غير المسموحة للحكم */
+        .filter-btn.locked { display: none !important; } 
 
         .search-container { position: relative; margin-bottom: 0.5rem; }
         .search-input {
@@ -402,10 +403,14 @@
             }
         });
 
+        // قفل وإخفاء أزرار الفلاتر غير المسموحة للحكم
         function lockCategoryFilters(allowedCategory) {
             document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => {
                 const cat = btn.getAttribute('data-cat');
-                if (cat !== 'all' && cat !== allowedCategory) btn.classList.add('locked');
+                // إخفاء زر "الكل" وأي زر لا يطابق تخصص الحكم
+                if (cat === 'all' || (cat !== 'all' && cat !== allowedCategory)) {
+                    btn.classList.add('locked');
+                }
             });
         }
 
@@ -436,7 +441,13 @@
             applyFilters();
         };
 
+        // منع الحكم من تغيير فلتر النوع إلا إذا كان مشرفاً
         window.setCategoryFilter = (type) => {
+            if (currentUserJudgeConfig && currentUserJudgeConfig.specialty !== 'supervisor') {
+                const allowedCat = currentUserJudgeConfig.allowedCategories[0];
+                if (type !== allowedCat) return; // تجاهل أي محاولة لتغيير الفلتر
+            }
+
             currentCategoryFilter = type;
             document.querySelectorAll('#categoryFilters .filter-btn').forEach(btn => btn.classList.remove('cat-active'));
             const targetBtn = document.querySelector(`#categoryFilters .filter-btn[data-cat="${type}"]`);
